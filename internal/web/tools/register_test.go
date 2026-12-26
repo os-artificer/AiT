@@ -17,24 +17,36 @@
 package tools
 
 import (
+	"context"
 	"testing"
 
+	"github.com/os-artificer/AiT/internal/pkg/aitplugin"
 	"github.com/os-artificer/AiT/internal/web/tool"
 )
 
-// TestRegisterAll_BuiltinOnly covers WT3 catalog membership and WT10 registration without route changes.
-func TestRegisterAll_BuiltinOnly(t *testing.T) {
+// TestRegisterAll_DiscoveredPlugins covers WT3 catalog membership and WT10 registration without route changes.
+func TestRegisterAll_DiscoveredPlugins(t *testing.T) {
+	ResetForTest()
+	t.Cleanup(ResetForTest)
+	SetDiscoverForTest(func(context.Context) []aitplugin.Plugin {
+		return []aitplugin.Plugin{
+			{Manifest: aitplugin.Manifest{Name: "web", Binary: "aitweb"}},
+			{Manifest: aitplugin.Manifest{Name: "img", Binary: "aitimg", Short: "images"}},
+			{Manifest: aitplugin.Manifest{Name: "log", Binary: "aitlog", Short: "logs"}},
+		}
+	})
+
 	reg := tool.NewRegistry()
-	if err := RegisterAll(reg); err != nil {
+	if err := RegisterAll(context.Background(), reg); err != nil {
 		t.Fatal(err)
 	}
 	list := reg.List()
-	want := []string{"codec.base64", "hash.sha256", "json.format", "time.convert"}
+	want := []string{"img", "log"}
 	if len(list) != len(want) {
 		t.Fatalf("list=%v", list)
 	}
 	for i, spec := range list {
-		if spec.ID != want[i] || spec.Kind != tool.KindBuiltin {
+		if spec.ID != want[i] || spec.Kind != tool.KindExternalAIT {
 			t.Fatalf("list=%v", list)
 		}
 	}

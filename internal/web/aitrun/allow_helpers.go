@@ -14,11 +14,11 @@
  * limitations under the License.
 **/
 
-package base64codec
+package aitrun
 
-import "github.com/os-artificer/AiT/internal/web/tool"
-
-// New returns the codec.base64 tool. The caller registers it; this package does not self-register.
-func New() tool.Tool {
-	return codec{}
+// Allowed reports whether plugin may be invoked from the web gateway.
+// plugin is a manifest command name or binary name. The web plugin itself is excluded.
+func Allowed(plugin string) bool {
+	_, banned := bannedPlugins[plugin]
+	return plugin != "" && !banned
 }

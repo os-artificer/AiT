@@ -14,11 +14,11 @@
  * limitations under the License.
 **/
 
-package timeconvert
+package aitrun
 
-import "github.com/os-artificer/AiT/internal/web/tool"
+import "github.com/os-artificer/AiT/internal/pkg/toolname"
 
-// New returns the time.convert tool. The caller registers it; this package does not self-register.
-func New() tool.Tool {
-	return converter{}
+var bannedPlugins = map[string]struct{}{
+	toolname.Web:    {},
+	toolname.AITWeb: {},
 }

@@ -14,11 +14,12 @@
  * limitations under the License.
 **/
 
-package sha256hash
+// Package aitrun executes discovered AiT plugins for the aitweb command gateway.
+package aitrun
 
-import "github.com/os-artificer/AiT/internal/web/tool"
-
-// New returns the hash.sha256 tool. The caller registers it; this package does not self-register.
-func New() tool.Tool {
-	return hasher{}
+// Result is captured plugin output after a discovered plugin run.
+type Result struct {
+	Stdout    string
+	Stderr    string
+	Truncated bool
 }

@@ -14,31 +14,17 @@
  * limitations under the License.
 **/
 
-package timeconvert
+package plugin
 
-import (
-	"time"
-
-	"github.com/os-artificer/AiT/internal/web/tool"
+const (
+	fieldArgs        = "args"
+	fieldStdin       = "stdin"
+	labelArgs        = "Arguments"
+	labelStdin       = "Stdin"
+	resultStdout     = "stdout"
+	resultStderr     = "stderr"
+	resultTruncated  = "truncated"
+	resultOK         = "ok"
+	resultError      = "error"
+	errUnclosedQuote = "unclosed quote in arguments"
 )
-
-func convert(in tool.Input) (tool.Result, error) {
-	loc, err := loadLocation(in[fieldTimezone])
-	if err != nil {
-		return nil, err
-	}
-
-	instant, err := parseInstant(in[fieldValue], in[fieldFrom], loc)
-	if err != nil {
-		return nil, err
-	}
-
-	shown := instant.In(loc)
-	return tool.Result{
-		outUnix:     shown.Unix(),
-		outUnixMS:   shown.UnixMilli(),
-		outRFC3339:  shown.Format(time.RFC3339),
-		outDatetime: shown.Format(datetimeLayout),
-		outTimezone: loc.String(),
-	}, nil
-}

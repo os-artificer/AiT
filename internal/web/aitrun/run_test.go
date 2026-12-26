@@ -26,59 +26,49 @@ import (
 	"github.com/os-artificer/AiT/internal/web/webconst"
 )
 
-func TestRun_ProductWhitelistEmpty(t *testing.T) {
-	ResetForTest()
-	_, err := Run(context.Background(), "img", nil)
-	if err == nil || !strings.Contains(err.Error(), "whitelist") {
-		t.Fatalf("err=%v", err)
-	}
-}
-
-// TestRun_RejectsUnknownOrMissing covers WT5b.
-func TestRun_RejectsUnknownOrMissing(t *testing.T) {
+// TestRun_RejectsWebAndMissing covers WT5b.
+func TestRun_RejectsWebAndMissing(t *testing.T) {
 	ResetForTest()
 	t.Cleanup(ResetForTest)
-	SetWhitelistForTest(map[string]Entry{
-		"img": {Plugin: "img", Args: func(map[string]string) ([]string, error) { return []string{"--json"}, nil }},
-	})
+	_, err := Run(context.Background(), "web", nil, "")
+	if err == nil || !strings.Contains(err.Error(), "not allowed") {
+		t.Fatalf("web err=%v", err)
+	}
 	SetLookupForTest(func(string) (aitplugin.Plugin, bool) { return aitplugin.Plugin{}, false })
-	_, err := Run(context.Background(), "img", nil)
+	_, err = Run(context.Background(), "img", nil, "")
 	if err == nil || !strings.Contains(err.Error(), "not installed") {
-		t.Fatalf("err=%v", err)
+		t.Fatalf("missing err=%v", err)
 	}
 }
 
-// TestRun_EmptyStdin covers WT5d for aitrun.
-func TestRun_EmptyStdin(t *testing.T) {
+// TestRun_PassesArgsAndStdin covers WT5d for aitrun.
+func TestRun_PassesArgsAndStdin(t *testing.T) {
 	ResetForTest()
 	t.Cleanup(ResetForTest)
-	SetWhitelistForTest(map[string]Entry{
-		"img": {Plugin: "img", Args: func(map[string]string) ([]string, error) { return nil, nil }},
-	})
 	SetLookupForTest(func(string) (aitplugin.Plugin, bool) {
 		return aitplugin.Plugin{Path: "/unused", Manifest: aitplugin.Manifest{Name: "img", Binary: "aitimg"}}, true
 	})
+	var gotArgv []string
 	var gotStdin string
-	var stdinNil bool
-	SetExecForTest(func(_ context.Context, _ string, _ []string, pluginCMD string, in io.Reader, out, _ io.Writer) error {
+	SetExecForTest(func(_ context.Context, _ string, argv []string, pluginCMD string, in io.Reader, out, _ io.Writer) error {
 		if pluginCMD != "img" {
 			t.Fatalf("pluginCMD=%q", pluginCMD)
 		}
-		if in == nil {
-			stdinNil = true
-			return nil
-		}
+		gotArgv = append([]string{}, argv...)
 		b, _ := io.ReadAll(in)
 		gotStdin = string(b)
 		_, _ = io.WriteString(out, "ok")
 		return nil
 	})
-	got, err := Run(context.Background(), "img", nil)
+	got, err := Run(context.Background(), "img", []string{"--json", "photo.jpg"}, "payload")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if stdinNil || gotStdin != "" {
-		t.Fatalf("stdinNil=%v stdin=%q", stdinNil, gotStdin)
+	if strings.Join(gotArgv, " ") != "aitimg --json photo.jpg" {
+		t.Fatalf("argv=%v", gotArgv)
+	}
+	if gotStdin != "payload" {
+		t.Fatalf("stdin=%q", gotStdin)
 	}
 	if got.Stdout != "ok" {
 		t.Fatalf("stdout=%q", got.Stdout)
@@ -89,9 +79,6 @@ func TestRun_EmptyStdin(t *testing.T) {
 func TestRun_TruncatesOutput(t *testing.T) {
 	ResetForTest()
 	t.Cleanup(ResetForTest)
-	SetWhitelistForTest(map[string]Entry{
-		"img": {Plugin: "img", Args: func(map[string]string) ([]string, error) { return nil, nil }},
-	})
 	SetLookupForTest(func(string) (aitplugin.Plugin, bool) {
 		return aitplugin.Plugin{Path: "/unused", Manifest: aitplugin.Manifest{Name: "img", Binary: "aitimg"}}, true
 	})
@@ -99,11 +86,20 @@ func TestRun_TruncatesOutput(t *testing.T) {
 		_, _ = out.Write([]byte(strings.Repeat("a", webconst.MaxOutputBytes+8)))
 		return nil
 	})
-	got, err := Run(context.Background(), "img", nil)
+	got, err := Run(context.Background(), "img", nil, "")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !got.Truncated || len(got.Stdout) != webconst.MaxOutputBytes {
 		t.Fatalf("truncated=%v len=%d", got.Truncated, len(got.Stdout))
+	}
+}
+
+func TestAllowed_SkipsWebOnly(t *testing.T) {
+	if Allowed("web") || Allowed("aitweb") || Allowed("") {
+		t.Fatal("web must be excluded")
+	}
+	if !Allowed("img") || !Allowed("ssh") {
+		t.Fatal("discovered ait plugins must be allowed")
 	}
 }

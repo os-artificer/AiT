@@ -14,29 +14,9 @@
  * limitations under the License.
 **/
 
-// Package tools registers every online tool at serve start.
+// Package tools registers discovered AiT plugins as web catalog entries.
 package tools
 
-import (
-	"github.com/os-artificer/AiT/internal/web/tool"
-	"github.com/os-artificer/AiT/internal/web/tools/builtin/base64codec"
-	"github.com/os-artificer/AiT/internal/web/tools/builtin/jsonformat"
-	"github.com/os-artificer/AiT/internal/web/tools/builtin/sha256hash"
-	"github.com/os-artificer/AiT/internal/web/tools/builtin/timeconvert"
-)
+import "github.com/os-artificer/AiT/internal/pkg/aitplugin"
 
-// RegisterAll adds every shipped online tool to reg.
-// reg must be non-nil. Returns a duplicate-id or invalid-kind error from Registry.Register.
-func RegisterAll(reg *tool.Registry) error {
-	for _, item := range []tool.Tool{
-		timeconvert.New(),
-		jsonformat.New(),
-		base64codec.New(),
-		sha256hash.New(),
-	} {
-		if err := reg.Register(item); err != nil {
-			return err
-		}
-	}
-	return nil
-}
+var discoverFn = aitplugin.Discover

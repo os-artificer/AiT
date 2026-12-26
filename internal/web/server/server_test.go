@@ -30,14 +30,32 @@ import (
 	"time"
 
 	"github.com/os-artificer/AiT/internal/web/tool"
-	"github.com/os-artificer/AiT/internal/web/tools"
 	"github.com/os-artificer/AiT/internal/web/webconst"
 )
+
+const stubToolID = "img"
+
+type stubTool struct{}
+
+func (stubTool) Spec() tool.Spec {
+	return tool.Spec{
+		ID:    stubToolID,
+		Title: "aitimg",
+		Kind:  tool.KindExternalAIT,
+		Fields: []tool.Field{
+			{Name: "args", Label: "Arguments", Type: tool.FieldTextarea},
+		},
+	}
+}
+
+func (stubTool) Run(_ context.Context, in tool.Input) (tool.Result, error) {
+	return tool.Result{"stdout": in["args"], "stderr": "", "truncated": false, "ok": true}, nil
+}
 
 func testServer(t *testing.T) *Server {
 	t.Helper()
 	reg := tool.NewRegistry()
-	if err := tools.RegisterAll(reg); err != nil {
+	if err := reg.Register(stubTool{}); err != nil {
 		t.Fatal(err)
 	}
 	return New(reg)
@@ -90,12 +108,12 @@ func TestGuard_HostAndOrigin(t *testing.T) {
 // TestRun_JSONContentType covers WT2c.
 func TestRun_JSONContentType(t *testing.T) {
 	h := testServer(t).Handler()
-	payload := `{"value":"0","from":"unix","timezone":"UTC"}`
-	form := doReq(t, h, http.MethodPost, "/api/v1/tools/time.convert/run", "127.0.0.1:8765", "", "application/x-www-form-urlencoded", payload)
+	payload := `{"args":"--json photo.jpg"}`
+	form := doReq(t, h, http.MethodPost, "/api/v1/tools/img/run", "127.0.0.1:8765", "", "application/x-www-form-urlencoded", payload)
 	if form.Code != http.StatusUnsupportedMediaType {
 		t.Fatalf("form=%d %s", form.Code, form.Body.String())
 	}
-	ok := doReq(t, h, http.MethodPost, "/api/v1/tools/time.convert/run", "127.0.0.1:8765", "", "application/json; charset=utf-8", payload)
+	ok := doReq(t, h, http.MethodPost, "/api/v1/tools/img/run", "127.0.0.1:8765", "", "application/json; charset=utf-8", payload)
 	if ok.Code != http.StatusOK {
 		t.Fatalf("json=%d %s", ok.Code, ok.Body.String())
 	}
@@ -112,20 +130,14 @@ func TestAPI_ListAndUnknown(t *testing.T) {
 	if err := json.Unmarshal(list.Body.Bytes(), &specs); err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"codec.base64", "hash.sha256", "json.format", "time.convert"}
-	if len(specs) != len(want) {
+	if len(specs) != 1 || specs[0].ID != stubToolID {
 		t.Fatalf("specs=%v", specs)
-	}
-	for i, spec := range specs {
-		if spec.ID != want[i] {
-			t.Fatalf("specs=%v", specs)
-		}
 	}
 	missing := doReq(t, h, http.MethodGet, "/api/v1/tools/nope", "127.0.0.1:8765", "", "", "")
 	if missing.Code != http.StatusNotFound {
 		t.Fatalf("missing=%d", missing.Code)
 	}
-	missingRun := doReq(t, h, http.MethodPost, "/api/v1/tools/nope/run", "127.0.0.1:8765", "", "application/json", `{"value":"0"}`)
+	missingRun := doReq(t, h, http.MethodPost, "/api/v1/tools/nope/run", "127.0.0.1:8765", "", "application/json", `{"args":""}`)
 	if missingRun.Code != http.StatusNotFound {
 		t.Fatalf("missing run=%d", missingRun.Code)
 	}
@@ -142,16 +154,16 @@ func TestUI_CatalogAndToolPage(t *testing.T) {
 	if index.Code != http.StatusOK || !strings.Contains(index.Body.String(), `id="tool-nav"`) || !strings.Contains(index.Body.String(), "bootShell") {
 		t.Fatalf("index=%d %s", index.Code, index.Body.String())
 	}
-	page := doReq(t, h, http.MethodGet, "/tools/time.convert", "127.0.0.1:8765", "", "", "")
+	page := doReq(t, h, http.MethodGet, "/tools/img", "127.0.0.1:8765", "", "", "")
 	if page.Code != http.StatusOK || !strings.Contains(page.Body.String(), `id="tool-nav"`) || !strings.Contains(page.Body.String(), "bootShell") {
 		t.Fatalf("tool page=%d", page.Code)
 	}
 	js := doReq(t, h, http.MethodGet, "/static/app.js", "127.0.0.1:8765", "", "", "")
-	if js.Code != http.StatusOK || !strings.Contains(js.Body.String(), "application/json") {
+	if js.Code != http.StatusOK || !strings.Contains(js.Body.String(), "application/json") || !strings.Contains(js.Body.String(), "formatResult") {
 		t.Fatalf("js=%d", js.Code)
 	}
-	payload := `{"value":"0","from":"unix","timezone":"UTC"}`
-	run := doReq(t, h, http.MethodPost, "/api/v1/tools/time.convert/run", "127.0.0.1:8765", "", "application/json", payload)
+	payload := `{"args":"--json photo.jpg"}`
+	run := doReq(t, h, http.MethodPost, "/api/v1/tools/img/run", "127.0.0.1:8765", "", "application/json", payload)
 	if run.Code != http.StatusOK {
 		t.Fatalf("run=%d %s", run.Code, run.Body.String())
 	}
@@ -159,7 +171,7 @@ func TestUI_CatalogAndToolPage(t *testing.T) {
 	if err := json.Unmarshal(run.Body.Bytes(), &result); err != nil {
 		t.Fatal(err)
 	}
-	if result["rfc3339"] != "1970-01-01T00:00:00Z" {
+	if result["stdout"] != "--json photo.jpg" {
 		t.Fatalf("result=%v", result)
 	}
 }

@@ -17,10 +17,10 @@
 package aitrun
 
 import (
-	"bytes"
 	"context"
 	"fmt"
 	"io"
+	"strings"
 
 	"github.com/os-artificer/AiT/internal/pkg/aitplugin"
 	"github.com/os-artificer/AiT/internal/pkg/pluginbin"
@@ -29,28 +29,17 @@ import (
 )
 
 var (
-	whitelistFn = currentWhitelist
-	lookupFn    = aitplugin.Lookup
-	execFn      = pluginbin.ExecPath
+	lookupFn = aitplugin.Lookup
+	execFn   = pluginbin.ExecPath
 )
 
-// Result is captured plugin output after a whitelist run.
-type Result struct {
-	Stdout    string
-	Stderr    string
-	Truncated bool
-}
-
-// Run looks up plugin, checks the compile-time whitelist, and executes the templated argv.
-// ctx bounds the child process. plugin is the manifest command name. slots fill the argv template.
-// Returns a whitelist, discovery, or execution error. Stdin is an empty reader, never the process stdin.
-func Run(ctx context.Context, plugin string, slots map[string]string) (Result, error) {
-	if _, banned := bannedPlugins[plugin]; banned {
-		return Result{}, fmt.Errorf("plugin %q is not allowed as an external web tool", plugin)
-	}
-	entry, ok := whitelistFn()[plugin]
-	if !ok {
-		return Result{}, fmt.Errorf("plugin %q is not on the aitrun whitelist", plugin)
+// Run looks up a discovered plugin and executes it with args.
+// ctx bounds the child process. plugin is the manifest command name. args are argv after the binary name.
+// stdin is written to the child; an empty string sends no input. Returns a discovery, allow-list, or execution error.
+// Stdout and stderr are captured up to the output cap. A non-zero plugin exit still returns the captured output.
+func Run(ctx context.Context, plugin string, args []string, stdin string) (Result, error) {
+	if !Allowed(plugin) {
+		return Result{}, fmt.Errorf("plugin %q is not allowed as a web command", plugin)
 	}
 
 	found, discovered := lookupFn(plugin)
@@ -58,26 +47,17 @@ func Run(ctx context.Context, plugin string, slots map[string]string) (Result, e
 		return Result{}, fmt.Errorf("plugin %q is not installed", plugin)
 	}
 
-	args, err := entry.Args(slots)
-	if err != nil {
-		return Result{}, err
-	}
-
 	stdout := outcap.New(webconst.MaxOutputBytes)
 	stderr := outcap.New(webconst.MaxOutputBytes)
 	argv := append([]string{found.Manifest.Binary}, args...)
-	runErr := execFn(ctx, found.Path, argv, found.Manifest.Name, emptyStdin(), stdout, stderr)
+	runErr := execFn(ctx, found.Path, argv, found.Manifest.Name, stdinReader(stdin), stdout, stderr)
 	out := Result{Stdout: stdout.String(), Stderr: stderr.String(), Truncated: stdout.Truncated || stderr.Truncated}
 	if runErr != nil {
-		return out, fmt.Errorf("plugin %q failed: %w: %s", plugin, runErr, out.Stderr)
+		return out, fmt.Errorf("plugin %q failed: %w: %s", plugin, runErr, strings.TrimSpace(out.Stderr))
 	}
 	return out, nil
 }
 
-func currentWhitelist() map[string]Entry {
-	return productWhitelist
-}
-
-func emptyStdin() io.Reader {
-	return bytes.NewReader(nil)
+func stdinReader(stdin string) io.Reader {
+	return strings.NewReader(stdin)
 }

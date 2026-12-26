@@ -14,26 +14,20 @@
  * limitations under the License.
 **/
 
-package sha256hash
+package tools
 
-import "github.com/os-artificer/AiT/internal/web/tool"
+import (
+	"context"
 
-const (
-	toolID          = "hash.sha256"
-	toolTitle       = "SHA-256"
-	toolDescription = "Hash text and return a hex digest."
-	fieldValue      = "value"
-	outHex          = "hex"
+	"github.com/os-artificer/AiT/internal/pkg/aitplugin"
 )
 
-func spec() tool.Spec {
-	return tool.Spec{
-		ID:          toolID,
-		Title:       toolTitle,
-		Description: toolDescription,
-		Kind:        tool.KindBuiltin,
-		Fields: []tool.Field{
-			{Name: fieldValue, Label: "Text", Type: tool.FieldTextarea, Required: true},
-		},
-	}
+// SetDiscoverForTest replaces plugin discovery for one test.
+func SetDiscoverForTest(fn func(context.Context) []aitplugin.Plugin) {
+	discoverFn = fn
+}
+
+// ResetForTest restores production plugin discovery.
+func ResetForTest() {
+	discoverFn = aitplugin.Discover
 }

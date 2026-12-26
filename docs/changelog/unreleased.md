@@ -21,8 +21,9 @@
 
 ## aitweb
 
-- 【Added】`aitweb serve` 在回环地址提供在线工具页面和 JSON API；首期内置工具为 `time.convert`。
-- 【Changed】在线工具页改为左侧导航加右侧工作区的共用壳，并增加 `json.format`、`codec.base64`、`hash.sha256`。
+- 【Added】`aitweb serve` 在回环地址提供 Web 页面和 JSON API，作为 AiT 命令的交互入口。
+- 【Changed】`aitweb` 不再内置 `time.convert`、`json.format`、`codec.base64`、`hash.sha256`。目录改为发现已安装的 AiT 插件（不含 `web`），页面把参数和 stdin 交给对应命令，并格式化显示 stdout / stderr。
+- 【Changed】新增 AiT 插件后，重启 `aitweb serve` 即可出现在目录中，不必改 `aitweb` 已有登记代码。
 
 ## aitkeep
 

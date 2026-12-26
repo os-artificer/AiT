@@ -24,11 +24,6 @@ import (
 	"github.com/os-artificer/AiT/internal/pkg/pluginbin"
 )
 
-// SetWhitelistForTest replaces the compile-time whitelist for one test.
-func SetWhitelistForTest(entries map[string]Entry) {
-	whitelistFn = func() map[string]Entry { return entries }
-}
-
 // SetLookupForTest replaces plugin discovery for one test.
 func SetLookupForTest(fn func(string) (aitplugin.Plugin, bool)) {
 	lookupFn = fn
@@ -39,9 +34,8 @@ func SetExecForTest(fn func(context.Context, string, []string, string, io.Reader
 	execFn = fn
 }
 
-// ResetForTest restores production lookup, exec, and whitelist hooks.
+// ResetForTest restores production lookup and exec hooks.
 func ResetForTest() {
-	whitelistFn = currentWhitelist
 	lookupFn = aitplugin.Lookup
 	execFn = pluginbin.ExecPath
 }

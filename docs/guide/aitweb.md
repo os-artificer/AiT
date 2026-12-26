@@ -1,6 +1,8 @@
 # aitweb
 
-本机在线工具服务。只在回环地址上提供浏览器页面和 JSON API。
+本机 Web 入口。只在回环地址上提供浏览器页面和 JSON API，用来调用已安装的 AiT 命令。
+
+`aitweb` 不实现工具本身。页面收集参数和 stdin，服务把它们交给对应的 AiT 插件，再把命令输出格式化后显示出来。
 
 发布的二进制是 `aitweb`。工具箱插件命令是 `web`（`ait web …`）。
 
@@ -27,23 +29,22 @@ aitweb version
 
 ## 页面与 API
 
-浏览器打开 `http://127.0.0.1:8765`。页面左侧按 Kind 列出已注册工具，可按标题或 ID 过滤；右侧是当前工具的工作区。工具页按 Spec 生成表单，并用 `fetch` 发送 `Content-Type: application/json`。切换工具时左侧导航保持不动。
+浏览器打开 `http://127.0.0.1:8765`。页面左侧列出当前发现的 AiT 命令（不含 `web` 自身），可按标题或 ID 过滤；右侧是当前命令的工作区。每个命令使用同一套表单：`Arguments` 是传给该插件的参数，`Stdin` 是写入该命令标准输入的文本。切换命令时左侧导航保持不动。
+
+运行后，页面按顺序显示 stdout、stderr、截断提示和错误文本。
 
 | 路径 | 作用 |
 |------|------|
-| `GET /` | 共用壳；右侧提示从左侧选择工具 |
-| `GET /tools/{id}` | 共用壳；右侧为该工具的 schema 驱动表单 |
-| `GET /api/v1/tools` | 已注册工具及 Spec |
+| `GET /` | 共用壳；右侧提示从左侧选择命令 |
+| `GET /tools/{id}` | 共用壳；右侧为该命令的参数表单 |
+| `GET /api/v1/tools` | 已发现并可调用的 AiT 命令及 Spec |
 | `GET /api/v1/tools/{id}` | 单个 Spec |
-| `POST /api/v1/tools/{id}/run` | 执行工具 |
+| `POST /api/v1/tools/{id}/run` | 把页面输入交给对应 AiT 命令 |
 | `GET /healthz` | 存活检查，正文 `ok` |
 
-内置工具：
+目录来自插件发现。新安装一个 AiT 插件后，重启 `aitweb serve` 即可在页面上看到它，不必改 `aitweb` 代码。
 
-- `time.convert`：在 Unix 秒、Unix 毫秒、RFC3339 与 `2006-01-02 15:04:05` 之间转换。`from=auto` 时，去掉可选负号后的 10 位纯数字按 Unix 秒，13 位按 Unix 毫秒。无时区的日期时间按请求里的 `timezone` 解释，未传则按 `Local`。
-- `json.format`：把 JSON 文本格式化为 `pretty` 或 `minify`。
-- `codec.base64`：对文本做标准 Base64 编码或解码。
-- `hash.sha256`：计算文本的 SHA-256 十六进制摘要。
+单次运行有超时。需要 TTY 或会一直运行的命令（例如 SSH 会话、主机仪表盘、`log --follow`、`keep serve`）不适合在这个请求/响应页面里完成。
 
 ## 访问控制
 

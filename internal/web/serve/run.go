@@ -20,7 +20,6 @@ import (
 	"context"
 	"io"
 
-	"github.com/os-artificer/AiT/internal/pkg/aitplugin"
 	"github.com/os-artificer/AiT/internal/pkg/errhint"
 	"github.com/os-artificer/AiT/internal/pkg/toolname"
 	"github.com/os-artificer/AiT/internal/web/server"
@@ -31,7 +30,7 @@ import (
 
 const listenExplain = "aitweb serve only binds a loopback IP and port."
 
-// Serve registers online tools and listens until ctx is cancelled.
+// Serve registers discovered AiT commands and listens until ctx is cancelled.
 // ctx cancel stops the HTTP server. listen is empty for the default loopback address.
 // stdout receives the bound URL. Returns a listen validation error, a register error, or a serve error.
 func Serve(ctx context.Context, listen string, stdout io.Writer) error {
@@ -44,10 +43,9 @@ func Serve(ctx context.Context, listen string, stdout io.Writer) error {
 	}
 
 	reg := tool.NewRegistry()
-	if err := tools.RegisterAll(reg); err != nil {
+	if err := tools.RegisterAll(ctx, reg); err != nil {
 		return err
 	}
-	_ = aitplugin.Discover(ctx)
 
 	return server.New(reg).ListenAndServe(ctx, addr, stdout)
 }

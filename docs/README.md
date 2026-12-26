@@ -17,7 +17,7 @@
 | [ailog](guide/ailog.md) | 系统日志 |
 | [aihost](guide/aihost.md) | 主机监视 |
 | [aitkeep](guide/aitkeep.md) | 进程监管 |
-| [aitweb](guide/aitweb.md) | 本机在线工具 |
+| [aitweb](guide/aitweb.md) | 本机 Web 入口，调用 AiT 命令 |
 
 ## 变更记录
 

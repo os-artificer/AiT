@@ -26,8 +26,8 @@ import (
 )
 
 const (
-	rootShort     = "Serve local online tools over loopback HTTP"
-	rootHelpIntro = "Serve registered online tools on a loopback HTTP address."
+	rootShort     = "Serve a loopback web entry for AiT commands"
+	rootHelpIntro = "Serve a loopback web page that runs discovered AiT commands."
 )
 
 // WriteRootHelp prints aitweb --help to w.

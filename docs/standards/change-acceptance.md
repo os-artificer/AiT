@@ -1176,7 +1176,7 @@ aitssh hostA                    # 无 --save
 | FB* | `ailog` 无外部工具时 builtin 兜底 | `TestResolver_BuiltinNoLookPath`、`TestFileSource_Builtin`、`TestBuildJournalctlArgs` |
 | BI* | `internal/pkg/buildinfo` 三工具 version 共用 | `TestFormat_LdflagsWin`、`TestShort_DevFallback` |
 | KP* | `aitkeep` 常驻与资源限制 | `TestPing_PongAndNotFound`、`TestDecide_MemoryDoesNotThrottle`、`TestWatch_BudgetAndStableReset`、`TestReconcile_StaleGenerationKeepsRunning`、`TestCLI_Manifest` |
-| WT* | `aitweb` 本机在线工具 | `TestValidateListen_LoopbackOnly`、`TestGuard_HostAndOrigin`、`TestRun_JSONContentType`、`TestConvert_UnixRFC3339Datetime`、`TestCLI_HelpExamplesFooter`、`TestFormat_PrettyAndMinify`、`TestCodec_EncodeDecode`、`TestHash_SHA256` |
+| WT* | `aitweb` 本机 Web 入口 | `TestValidateListen_LoopbackOnly`、`TestGuard_HostAndOrigin`、`TestRun_JSONContentType`、`TestRegisterAll_DiscoveredPlugins`、`TestCLI_HelpExamplesFooter`、`TestRun_PassesArgsAndStdin` |
 | AG* | Agent Loop / agentcore（替代 A20–A22；含 AG-7…13 安全门） | `TestExecuteWriters_AgentRoutesLoop`、`TestPolicy_*`、`TestClassify_Chained*`、`TestRunBoundedCapture_*`、`TestWaitContinueOrExit_*`、`TestSetGetKey_AgentCommandTimeout` |
 | AT49 / AT57 | `ait agent`→Loop；顶层自由文本/`--plain`→errhint | `TestExecuteWriters_AgentRoutesLoop`、`TestRoute_UnknownFirstToken`、`TestExecuteWriters_FreeFormUnknown` |
 | AC-V4* | v4 边界（无 aimode；agentcore 无产品 import） | `TestRepo_NoAimodeImport`、`TestAgentcore_NoProductImports` |
@@ -1226,26 +1226,19 @@ aitssh hostA                    # 无 --save
 | WT2c | `POST .../run` 非 JSON Content-Type 被拒绝；`application/json; charset=utf-8` 可通过 | `TestRun_JSONContentType` |
 | WT2d | 非回环、`https` 或 `null` 的 `Origin` 被拒绝 | `TestGuard_HostAndOrigin` |
 | WT2e | 启动日志打印的 URL 与实际 bind 地址一致 | `TestServe_PrintsBoundURL` |
-| WT3 | 目录 API 只返回已注册工具 | `TestAPI_ListAndUnknown`、`TestRegisterAll_BuiltinOnly` |
-| WT4 | 未注册工具 ID 被拒绝 | `TestAPI_ListAndUnknown` |
-| WT5 | `syscmd` 拒绝白名单外二进制；首期产品白名单为空 | `TestRun_ProductWhitelistEmpty` |
-| WT5b | `aitrun` 拒绝白名单外插件或未发现插件；首期产品白名单为空 | `TestRun_ProductWhitelistEmpty`、`TestRun_RejectsUnknownOrMissing` |
+| WT3 | 目录 API 只返回已注册命令 | `TestAPI_ListAndUnknown`、`TestRegisterAll_DiscoveredPlugins` |
+| WT4 | 未注册命令 ID 被拒绝 | `TestAPI_ListAndUnknown` |
+| WT5 | `syscmd` 拒绝白名单外二进制；产品白名单为空 | `TestRun_ProductWhitelistEmpty` |
+| WT5b | `aitrun` 拒绝 `web` 自身或未发现插件 | `TestRun_RejectsWebAndMissing` |
 | WT5c | 已注册工具的 Kind 只能是三类；重复 ID 注册失败 | `TestRegistry_RejectsDuplicateAndBadKind` |
-| WT5d | `aitrun` 与 `syscmd` 使用空 stdin | `TestRun_EmptyStdin` |
+| WT5d | `aitrun` 把页面参数和 stdin 传给插件；`syscmd` 仍使用空 stdin | `TestRun_PassesArgsAndStdin`、`TestRun_EmptyStdin` |
 | WT5e | 外部执行输出超过上限时被截断 | `TestRun_TruncatesOutput` |
-| WT6 | `time.convert` 拒绝无法识别的输入 | `TestConvert_RejectsUnknown` |
-| WT7 | `time.convert` 能在 Unix 秒、RFC3339、日期时间之间互转 | `TestConvert_UnixRFC3339Datetime` |
-| WT8 | `time.convert` 按指定时区输出；无时区 datetime 按该时区解释 | `TestConvert_TimezoneAndNaiveDatetime` |
-| WT8b | `auto` 拒绝非 10/13 位纯数字 | `TestConvert_AutoRejectsOtherDigitLengths` |
-| WT8c | RFC3339 按自身偏移解析，不受 `timezone` 改写绝对时刻 | `TestConvert_RFC3339KeepsOwnOffset` |
-| WT9 | 共用壳能列出工具，并用 JSON 提交一次 `time.convert` | `TestUI_CatalogAndToolPage`、`TestAPI_ListAndUnknown` |
-| WT10 | 新增工具只需按 Kind 注册；不必改 HTTP 路由表 | `TestRegisterAll_BuiltinOnly` |
+| WT6 | 页面参数按引号规则拆分；未闭合引号被拒绝 | `TestParseArgLine_QuotedAndEmpty`、`TestRun_RejectsUnclosedQuote` |
+| WT9 | 共用壳能列出命令，并用 JSON 提交一次运行 | `TestUI_CatalogAndToolPage`、`TestAPI_ListAndUnknown` |
+| WT10 | 新增 AiT 插件只需被发现并登记；不必改 HTTP 路由表 | `TestRegisterAll_DiscoveredPlugins` |
 | WT11 | `cmd/web/main.go` 调用 `appinit.MustInit` | `TestAppinit_MainsCallMustInit` |
 | WT12 | Agent `ExecToolbox` 仍拒绝 `web`；`ClassifyToolbox("web serve")` 不是 Read | `TestExecToolbox_RejectsWeb`、`TestClassify_ToolboxRead` |
 | WT13 | `aitweb --help` 与 `aitweb serve --help` 含 `Usage:`、`Examples:` 与 help 尾注 | `TestCLI_HelpExamplesFooter` |
-| WT14 | `json.format` 能 pretty / minify，非法 JSON 拒绝 | `TestFormat_PrettyAndMinify`、`TestFormat_RejectsInvalidJSON` |
-| WT15 | `codec.base64` 标准编码往返，非法输入拒绝 | `TestCodec_EncodeDecode`、`TestCodec_RejectsInvalidBase64` |
-| WT16 | `hash.sha256` 输出 hex，空值拒绝 | `TestHash_SHA256`、`TestHash_RejectsEmpty` |
 
 ## 索引
 

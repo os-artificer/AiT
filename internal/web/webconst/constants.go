@@ -49,7 +49,7 @@ const (
 	// CmdServe is the serve subcommand name.
 	CmdServe = "serve"
 	// ServeShort is the serve command short description.
-	ServeShort = "Listen on loopback and serve the online-tools UI"
+	ServeShort = "Listen on loopback and serve the AiT command UI"
 	// ShutdownWait is how long Shutdown waits after interrupt.
 	ShutdownWait = 5 * time.Second
 	// RunTimeout is the per-tool execution timeout.

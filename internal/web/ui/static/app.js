@@ -135,8 +135,34 @@ async function showTool(id) {
       body: JSON.stringify(payload),
     });
     const body = await run.json();
-    document.getElementById("result").textContent = JSON.stringify(body, null, 2);
+    document.getElementById("result").textContent = formatResult(body);
   };
+}
+
+function formatResult(body) {
+  if (!body || typeof body !== "object") {
+    return String(body || "");
+  }
+  if (body.error && body.stdout === undefined && body.stderr === undefined) {
+    return String(body.error);
+  }
+  const parts = [];
+  if (body.stdout) {
+    parts.push(String(body.stdout).replace(/\s+$/, ""));
+  }
+  if (body.stderr) {
+    parts.push(String(body.stderr).replace(/\s+$/, ""));
+  }
+  if (body.truncated) {
+    parts.push("[output truncated]");
+  }
+  if (body.error) {
+    parts.push(String(body.error));
+  }
+  if (parts.length === 0) {
+    return "(no output)";
+  }
+  return parts.join("\n");
 }
 
 function renderField(field) {
