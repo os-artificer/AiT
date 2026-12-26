@@ -51,6 +51,6 @@ HTTP scenarios：`ok`、`unauthorized`、`rate_limited`、`server_error`、`not_
 
 ## 验收（MS*）
 
-成功与错误路径均需覆盖。ID 见 [change-acceptance.mdc](../../.cursor/rules/change-acceptance.mdc)（**MS1–MS23**）。
+成功与错误路径均需覆盖。ID 见 [change-acceptance.md](../standards/change-acceptance.md)（**MS1–MS23**）。
 
 GitHub Actions `e2e-smoke` 运行 `make test-e2e-mock`（`AIT_TEST_USE_MOCK=1`）：pytest 将 mock 注入为 `ssh.primary`，并对它执行 `@ssh` login / session / get/put / meta。tmux、zmodem、嵌套跳与 destructive 测试保持跳过。

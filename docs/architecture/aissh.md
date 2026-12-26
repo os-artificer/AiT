@@ -29,8 +29,8 @@
 |------|------|
 | [`overview.md`](overview.md) | 工具箱结构 |
 | [`../guide/aissh.md`](../guide/aissh.md) | CLI |
-| [`../../AGENTS.md`](../../AGENTS.md) | 构建 / 测试 / 布局 |
-| [`.cursor/rules/package-layering.mdc`](../../.cursor/rules/package-layering.mdc) | 分层规则摘要（与 [包分层](#包分层) 同步） |
+| [`../../AGENTS.md`](../../AGENTS.md) | 编码 Agent 导读 |
+| [`../standards/cli.md`](../standards/cli.md) | 分层规则摘要（与 [包分层](#包分层) 同步） |
 
 ---
 
@@ -126,7 +126,7 @@ pkg/*                   -> 仅供外部导入的库
 | SQLite 驱动 | `modernc.org/sqlite` | 纯 Go（无 CGO），便于跨平台构建 |
 | SSH 栈 | `golang.org/x/crypto/ssh` | Go 标准 SSH 实现 |
 | 本机 PTY | `creack/pty`（`localmode` / `!ait local`） | 本机交互 shell；远程会话用 SSH PTY |
-| 密钥存储 | OS keyring + 回退 keyring 目录 | 避免在 SQLite 中存明文凭据 |
+| 密钥存储 | `config.yaml` API key + `session_unlock.yaml` | 避免在 SQLite 中存明文凭据 |
 | Host key 策略 | 默认 `known_hosts` | 对齐 OpenSSH 信任模型 |
 
 ---
@@ -254,7 +254,7 @@ pkg/*                   -> 仅供外部导入的库
 - [ ] `cmd/ssh/main.go` 保持极简
 - [ ] 帮助内容拆分仍为 `helpdoc` 共享 + 每命令 `help.go`
 - [ ] `clihints` Try 行保持单一事实来源
-- [ ] 行为/回归门禁与 [`change-acceptance.mdc`](../../.cursor/rules/change-acceptance.mdc) 对齐
+- [ ] 行为/回归门禁与 [`change-acceptance.md`](../standards/change-acceptance.md) 对齐
 
 ---
 
@@ -268,9 +268,9 @@ pkg/*                   -> 仅供外部导入的库
 ├── ait.db            # SQLite 数据存储
 ├── repl_history      # aitssh shell 输入历史（0600）
 ├── ait_repl_history  # ait shell 输入历史（与上不同文件）
-├── scrollback/       # 会话 scrollback 侧车
-├── keyring/          # 文件 keyring 回退
-└── bin/              # 用户 shell 扩展
+├── scrollback/           # 会话 scrollback 侧车
+├── session_unlock.yaml   # SSH 会话解锁口令缓存
+└── bin/                  # 用户 shell 扩展
 ```
 
 可选：`ai.providers.ollama.models_dir`（例如 `<AppRoot>/ollama/models`）；未配置不要求该目录存在。
@@ -617,7 +617,7 @@ CREATE TABLE app_meta (
 | [`../../internal/pkg/lrzsz/`](../../internal/pkg/lrzsz/) | 远程 lrzsz 探测/安装辅助 | probe/install 文件 |
 | [`../../internal/pkg/config/`](../../internal/pkg/config/) | 配置 load/save/validate/init（含工具箱 AI 实验门禁 SSOT） | `config.go`、`ai_experimental.go`、`config_validate.go` |
 | [`../../internal/pkg/platform/`](../../internal/pkg/platform/) | AppRoot 路径、编辑器与 OpenSSH 辅助 | `paths_appdir.go`、`editor.go`、`openssh.go` |
-| [`../../internal/pkg/creds/`](../../internal/pkg/creds/) | keyring 抽象 | `keyring.go` |
+| [`../../internal/pkg/creds/`](../../internal/pkg/creds/) | API key 与会话解锁读写 | `provider_key.go`、`session_unlock.go` |
 | [`../../configs/ait.example.yaml`](../../configs/ait.example.yaml) | 示例配置模板 | YAML 样例 |
 
 ---
@@ -663,7 +663,7 @@ CREATE TABLE app_meta (
 | [`overview.md`](overview.md) | AiT 工具箱项目结构 |
 | [`../guide/aissh.md`](../guide/aissh.md) | CLI |
 | [`../guide/ait.md`](../guide/ait.md) / [`ait.md`](ait.md) | Agent Loop 与 `ait agent` |
-| [`../../AGENTS.md`](../../AGENTS.md) | 代码库导向与包职责 |
+| [`../../AGENTS.md`](../../AGENTS.md) | 编码 Agent 导读 |
 | [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md) | 开发流程与编码规范 |
 | [`../../README.md`](../../README.md) | 项目概览与安装 |
 | [`../../go.mod`](../../go.mod) | 依赖与模块版本来源 |

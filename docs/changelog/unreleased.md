@@ -1,14 +1,33 @@
 # 未发布
 
-### aitvid
+## platform
 
-- 【Added】官方插件 `aitvid`（`vid`）：目录/文件视频 OCR 检索、可选 VLM、`deps --install`、命中关键帧落盘（JPEG + 侧车 + 烧录）。
-- 【Changed】`search`/`frames` 目录发现默认不限视频数量（`--max-videos` 默认 0）；仅显式 `N>0` 时超限报错。大目录请酌情加大 `--timeout`。
+- 【Added】全仓 PAL：`internal/pkg/osport` + `appinit.MustInit`（6 个 `cmd/*/main`）。领域 Backend（LoginList/LoginClear/Logs/HostMetrics/Supervisor/Limiter）与 Paths/Terminal/Deps 叶子；Linux/macOS 一等，Windows 按矩阵收缩。见 [docs/architecture/osport.md](../architecture/osport.md)。
+- 【Changed】四门面 PAL 收尾：OS 实装仅在 `osport/os/*`（含 logsrc chains/kmsg、hoststats proto/conn_age、keepalive Supervisor→`os/unix` / Limiter→`os/linux`）；门面生产文件零 OS tag（PL7）；缺席 → `ErrLogsUnsupported` / `ErrHostMetricsUnsupported` 等 + CLI Try；删除 Darwin 空 stub。
+- 【Removed】Windows EvtAPI / wevtutil 链（AH60 退役）；keepalive Windows Job Object / named pipe（KP5 Windows 部分退役）。
+- 【Changed】`aithost users` 在不支持的 OS 上对 list 返回专用 Try（`ErrListUnsupported` 短路，不升为 `ErrAllSourcesFailed`）。
+- 【Note】链接面：`appinit` 引入当前 OS 全部领域后端；阶段 0→5 体积基线（linux amd64 `make build`）：`ait` ≈39.5MiB、`aitssh` ≈19.1MiB、`aithost` ≈10.1MiB。
 
-### aitkeep
+## ait
+
+- 【Changed】裸 `ait`（以及剥离 `--ai-experimental` 后无剩余 argv）打开工具箱 shell（`ait>`），与 `ait shell` 相同。Agent Loop 仅经 `ait agent` 进入。顶层自由文本（例如 `ait list files`）以及不带 `agent` 的前导 `--plain` 返回未知命令提示，并带 `Try: ait agent`。
+- 【Changed】AI API key 改为读写 `config.yaml` 的 `ai.providers.<id>.api_key`；不再使用 OS keyring / macOS Keychain。已有 keyring 中的密钥需重新 `ait agent config set ai.<provider>.api_key`。
+- 【Fixed】`ai.default` 未配置 API key、但其他已启用云提供商已配置 key 时，`ait agent` 可启动并走该云提供商，不再误报 `AI not configured`。
+- 【Changed】SSH 会话解锁口令改为 `<AppRoot>/session_unlock.yaml`。
+
+## aitvid
+
+- 【Removed】移除官方插件 `aitvid`（`vid`）及 `internal/vid`、`internal/pkg/vidsearch`。
+
+## aitkeep
 
 - 【Added】`aitkeep serve` 按 `keepalive.yaml` 监管进程，`GET /ping` 的响应正文是 `pong`。
 
-### aihost
+## aihost
 
+- 【Added】`aithost info` / `ait host info`：打印静态主机配置（身份、OS、CPU、内存容量、主磁盘与主网卡）。宽 TTY 为两列卡片；窄屏堆叠并折行。`--json` 输出完整清单。
+- 【Changed】`info` 两列卡片右侧字段缩进到 `Resources` 下，与左侧同一对齐规则。
+- 【Changed】`info` 增加可组合的 `--cpu` / `--mem` / `--disk` / `--net`；`--all` 现在展开 CPU、Memory、Disks、Network 四段。`--json` 仍输出完整清单并忽略分段旗标。
+- 【Added】`aithost users`：当前会话、成功登录与失败登录（`--kind session|login|failed|all`；`--user` / `--since` / `--limit` / `--json`）。共享库 `internal/pkg/hostlogin`。读 btmp/Security 常需提权；不打印口令。
+- 【Added】`aithost users --clear`：仅 Linux 截断已存在的 classic wtmp/btmp（须显式 `--kind login|failed|all`；`--force`；禁 session；macOS unsupported；不做 wtmpdb）。
 - 【Added】`aithost net --conn` 列出连接。表上有 PROTO、STATE、LOCAL、REMOTE、PID、PROCESS、AGE 和 CREATED。

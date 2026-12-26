@@ -134,7 +134,7 @@ func (m *Manager) resolveLoginSessionID(opts LoginOpts, newID string) string {
 	return id
 }
 
-// persistInteractiveLogin upserts sess and records meta/keyring for a saved login.
+// persistInteractiveLogin upserts sess and records meta/unlock material for a saved login.
 func (m *Manager) persistInteractiveLogin(sess *store.Session, opts LoginOpts) error {
 	if err := m.Store.UpsertSession(sess); err != nil {
 		return err

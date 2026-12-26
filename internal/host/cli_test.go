@@ -18,6 +18,7 @@ package aihost_test
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"strings"
 	"testing"
@@ -37,7 +38,7 @@ func TestWriteRootHelp(t *testing.T) {
 	out := buf.String()
 	for _, want := range []string{
 		"Usage:", "Commands:", "Examples:",
-		"top", "cpu", "mem", "disk", "net", "proto", "proc", "snapshot", "sources", "version",
+		"top", "info", "cpu", "mem", "disk", "net", "proto", "proc", "users", "snapshot", "sources", "version",
 	} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("missing %q in:\n%s", want, out)
@@ -136,6 +137,185 @@ func TestCLI_SnapshotJSON(t *testing.T) {
 		t.Fatalf("json host: %+v", snap.Host)
 	}
 	_ = snap.Proto.TCP.Estab
+}
+
+func TestCLI_Info(t *testing.T) {
+	var out, errBuf bytes.Buffer
+	if err := aihost.ExecuteWriters([]string{"info"}, &out, &errBuf); err != nil {
+		t.Fatal(err)
+	}
+	got := out.String()
+	for _, want := range []string{"Host", "Hostname", "System", "Resources"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("missing %q in %q", want, got)
+		}
+	}
+	if strings.Contains(got, "Disks") || strings.Contains(got, "Network") || strings.Contains(got, "RAM") {
+		t.Fatalf("default info listed tables: %q", got)
+	}
+}
+
+func TestCLI_InfoAll(t *testing.T) {
+	var out, errBuf bytes.Buffer
+	if err := aihost.ExecuteWriters([]string{"info", "--all"}, &out, &errBuf); err != nil {
+		t.Fatal(err)
+	}
+	got := out.String()
+	for _, want := range []string{"Hostname", "RAM", "Disks", "Network"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("missing %q in %q", want, got)
+		}
+	}
+	info, err := hoststats.CollectHostInfo(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertInfoCPUPresent(t, got, info)
+}
+
+func TestCLI_InfoCPU(t *testing.T) {
+	var out, errBuf bytes.Buffer
+	if err := aihost.ExecuteWriters([]string{"info", "--cpu"}, &out, &errBuf); err != nil {
+		t.Fatal(err)
+	}
+	got := out.String()
+	if !strings.Contains(got, "Hostname") {
+		t.Fatalf("missing Hostname in %q", got)
+	}
+	info, err := hoststats.CollectHostInfo(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertInfoCPUPresent(t, got, info)
+	if strings.Contains(got, "RAM") || strings.Contains(got, "Disks") || strings.Contains(got, "Network") {
+		t.Fatalf("cpu listed other sections: %q", got)
+	}
+}
+
+func TestCLI_InfoMem(t *testing.T) {
+	var out, errBuf bytes.Buffer
+	if err := aihost.ExecuteWriters([]string{"info", "--mem"}, &out, &errBuf); err != nil {
+		t.Fatal(err)
+	}
+	got := out.String()
+	if !strings.Contains(got, "Hostname") || !strings.Contains(got, "RAM") {
+		t.Fatalf("missing Hostname or RAM in %q", got)
+	}
+	if strings.Contains(got, "Disks") || strings.Contains(got, "Network") {
+		t.Fatalf("mem listed disk or net: %q", got)
+	}
+}
+
+func TestCLI_InfoDisk(t *testing.T) {
+	var out, errBuf bytes.Buffer
+	if err := aihost.ExecuteWriters([]string{"info", "--disk"}, &out, &errBuf); err != nil {
+		t.Fatal(err)
+	}
+	got := out.String()
+	if !strings.Contains(got, "Hostname") || !strings.Contains(got, "Disks") {
+		t.Fatalf("missing Hostname or Disks in %q", got)
+	}
+	if strings.Contains(got, "Network") || strings.Contains(got, "RAM") {
+		t.Fatalf("disk listed other sections: %q", got)
+	}
+}
+
+func TestCLI_InfoNet(t *testing.T) {
+	var out, errBuf bytes.Buffer
+	if err := aihost.ExecuteWriters([]string{"info", "--net"}, &out, &errBuf); err != nil {
+		t.Fatal(err)
+	}
+	got := out.String()
+	if !strings.Contains(got, "Hostname") || !strings.Contains(got, "Network") {
+		t.Fatalf("missing Hostname or Network in %q", got)
+	}
+	if strings.Contains(got, "Disks") || strings.Contains(got, "RAM") {
+		t.Fatalf("net listed other sections: %q", got)
+	}
+}
+
+func TestCLI_InfoCPUDisk(t *testing.T) {
+	var out, errBuf bytes.Buffer
+	if err := aihost.ExecuteWriters([]string{"info", "--cpu", "--disk"}, &out, &errBuf); err != nil {
+		t.Fatal(err)
+	}
+	got := out.String()
+	if !strings.Contains(got, "Hostname") || !strings.Contains(got, "Disks") {
+		t.Fatalf("missing Hostname or Disks in %q", got)
+	}
+	info, err := hoststats.CollectHostInfo(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertInfoCPUPresent(t, got, info)
+	if strings.Contains(got, "RAM") || strings.Contains(got, "Network") {
+		t.Fatalf("cpu --disk listed hidden sections: %q", got)
+	}
+}
+
+func assertInfoCPUPresent(t *testing.T, got string, info hoststats.HostInfo) {
+	t.Helper()
+	if info.CPUModel != "" && !strings.Contains(got, "Model") {
+		t.Fatalf("missing Model in %q", got)
+	}
+	if (info.CPUCores > 0 || info.CPUPhysicalCores > 0) && !strings.Contains(got, "Cores") {
+		t.Fatalf("missing Cores in %q", got)
+	}
+}
+
+func TestCLI_InfoJSON(t *testing.T) {
+	var out, errBuf bytes.Buffer
+	if err := aihost.ExecuteWriters([]string{"info", "--json"}, &out, &errBuf); err != nil {
+		t.Fatal(err)
+	}
+	var got hoststats.HostInfo
+	if err := json.Unmarshal(out.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.OS == "" || got.Arch == "" {
+		t.Fatalf("%+v", got)
+	}
+}
+
+func TestCLI_InfoHelp(t *testing.T) {
+	var out, errBuf bytes.Buffer
+	if err := aihost.ExecuteWriters([]string{"info", "--help"}, &out, &errBuf); err != nil {
+		t.Fatal(err)
+	}
+	got := out.String()
+	for _, want := range []string{"Usage:", "--json", "--all", "--cpu", "--mem", "--disk", "--net", "--json ignores section flags", "Examples:"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("missing %q in %q", want, got)
+		}
+	}
+}
+
+func TestCLI_InfoJSONDisk(t *testing.T) {
+	var out, errBuf bytes.Buffer
+	if err := aihost.ExecuteWriters([]string{"info", "--json", "--disk"}, &out, &errBuf); err != nil {
+		t.Fatal(err)
+	}
+	var got hoststats.HostInfo
+	if err := json.Unmarshal(out.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.OS == "" || got.Arch == "" {
+		t.Fatalf("%+v", got)
+	}
+}
+
+func TestCLI_InfoJSONAll(t *testing.T) {
+	var out, errBuf bytes.Buffer
+	if err := aihost.ExecuteWriters([]string{"info", "--json", "--all"}, &out, &errBuf); err != nil {
+		t.Fatal(err)
+	}
+	var got hoststats.HostInfo
+	if err := json.Unmarshal(out.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.OS == "" || got.Arch == "" {
+		t.Fatalf("%+v", got)
+	}
 }
 
 func TestCLI_CPU(t *testing.T) {
@@ -389,7 +569,7 @@ func TestRegistry_EntriesIncludeTop(t *testing.T) {
 	for _, e := range registry.Entries() {
 		names[e.Name] = true
 	}
-	for _, want := range []string{"top", "cpu", "proc", "version"} {
+	for _, want := range []string{"top", "info", "cpu", "proc", "users", "version"} {
 		if !names[want] {
 			t.Fatalf("missing registered %s", want)
 		}

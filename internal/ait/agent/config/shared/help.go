@@ -23,7 +23,7 @@ const KeysHelp = `  ai.agent.command_timeout      duration bound for one Agent t
   ai.providers.<id>.base_url    provider API base URL
   ai.providers.<id>.model       model name
   ai.providers.<id>.api_style   openai or anthropic (minimax only for anthropic)
-  ai.<provider>.api_key         API key in OS keyring (recommended)
+  ai.<provider>.api_key         API key stored in config.yaml
   deepseek.api_key              alias for ai.deepseek.api_key
   minimax.api_key               alias for ai.minimax.api_key
   deepseek.base_url / .model    aliases for ai.providers.deepseek.*

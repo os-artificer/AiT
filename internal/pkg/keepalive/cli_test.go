@@ -137,3 +137,14 @@ func TestCLI_RemoveMissingHint(t *testing.T) {
 		t.Fatalf("hint=%s", err.Error())
 	}
 }
+
+func TestServeHint_Unsupported(t *testing.T) {
+	err := serveHint(ErrOSPortUnsupported)
+	if err == nil || !errors.Is(err, ErrOSPortUnsupported) {
+		t.Fatalf("err=%v", err)
+	}
+	text := err.Error()
+	if !strings.Contains(text, "Try:") || !strings.Contains(text, "not supported") {
+		t.Fatalf("hint=%s", text)
+	}
+}

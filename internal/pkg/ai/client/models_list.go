@@ -23,7 +23,6 @@ import (
 
 	"github.com/os-artificer/AiT/internal/pkg/ai/models"
 	"github.com/os-artificer/AiT/internal/pkg/config"
-	"github.com/os-artificer/AiT/internal/pkg/creds"
 	"github.com/os-artificer/AiT/internal/pkg/ollama"
 )
 
@@ -57,8 +56,7 @@ func (c *Client) ListModels(ctx context.Context) (*ModelsReport, error) {
 
 		hasKey := id == ProviderOllama
 		if !hasKey {
-			_, err := creds.GetProviderAPIKey(id)
-			hasKey = err == nil
+			hasKey = providerAPIKey(c.cfg, id) != ""
 		}
 		if skipModelsListRow(id, inCfg, hasKey, c.cfg.TieredEnabled()) {
 			continue

@@ -26,7 +26,7 @@ ai:
     max_steps: 16
     # Wall-clock limit for one Agent tool command. Empty uses default (2m). Range 5s..1h.
     command_timeout: 2m
-  # Vision model for aitvid object/auto search (do not reuse a text-only chat model).
+  # Optional vision-capable model for multimodal analysis (do not reuse a text-only chat model).
   vision:
     model: ""
   providers:
@@ -41,13 +41,15 @@ ai:
       api_style: openai
       base_url: https://api.deepseek.com
       model: deepseek-chat
+      # api_key: <key>   # or: ait agent config set ai.deepseek.api_key <key>
     minimax:
       enabled: true
       api_style: openai
       base_url: https://api.minimaxi.com/v1
       model: MiniMax-M2.5
+      # api_key: <key>   # or: ait agent config set ai.minimax.api_key <key>
 
-# API keys (OS keyring, not in this file):
+# API keys live in this file under ai.providers.<id>.api_key:
 #   ait agent config set ai.deepseek.api_key <key>
 #   ait agent config set ai.minimax.api_key <key>
 # Ollama needs no cloud API key; tiered still requires a reachable local Ollama

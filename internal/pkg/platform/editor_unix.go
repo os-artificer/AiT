@@ -39,8 +39,14 @@ func OpenEditor(path string) error {
 }
 
 func defaultEditor() (string, error) {
-	if _, err := LookPath("vi"); err == nil {
-		return "vi", nil
+	ed := osportDefaultEditor()
+	if _, err := LookPath(ed); err == nil {
+		return ed, nil
+	}
+	if ed != "vi" {
+		if _, err := LookPath("vi"); err == nil {
+			return "vi", nil
+		}
 	}
 	return "", editorNotFoundErr()
 }

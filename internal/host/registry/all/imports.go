@@ -20,6 +20,7 @@ package all
 import (
 	_ "github.com/os-artificer/AiT/internal/host/cpu"
 	_ "github.com/os-artificer/AiT/internal/host/disk"
+	_ "github.com/os-artificer/AiT/internal/host/info"
 	_ "github.com/os-artificer/AiT/internal/host/mem"
 	_ "github.com/os-artificer/AiT/internal/host/net"
 	_ "github.com/os-artificer/AiT/internal/host/proc"
@@ -27,5 +28,6 @@ import (
 	_ "github.com/os-artificer/AiT/internal/host/snapshot"
 	_ "github.com/os-artificer/AiT/internal/host/sources"
 	_ "github.com/os-artificer/AiT/internal/host/top"
+	_ "github.com/os-artificer/AiT/internal/host/users"
 	_ "github.com/os-artificer/AiT/internal/host/version"
 )

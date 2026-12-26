@@ -19,7 +19,6 @@ package client
 import (
 	"github.com/os-artificer/AiT/internal/pkg/ai/models"
 	"github.com/os-artificer/AiT/internal/pkg/config"
-	"github.com/os-artificer/AiT/internal/pkg/creds"
 )
 
 func formatModelsReportOllamaSection(r *ModelsReport) string {
@@ -51,8 +50,11 @@ func providerConfigForList(cfg *config.Config, id string) (config.ProviderConfig
 	if id == ProviderOllama {
 		return pc, false
 	}
-	if _, err := creds.GetProviderAPIKey(id); err != nil {
+	key := providerAPIKey(cfg, id)
+	if key == "" {
 		return pc, false
 	}
-	return config.DefaultProviderConfig(id), true
+	pc = config.DefaultProviderConfig(id)
+	pc.APIKey = key
+	return pc, true
 }

@@ -28,7 +28,7 @@ const (
 	envDataDir = "AIT_DATA_DIR"
 )
 
-// AppRoot returns the unified AiT runtime directory (config, DB, scrollback, history, keyring).
+// AppRoot returns the unified AiT runtime directory (config, DB, scrollback, history, session unlock).
 // When AIT_HOME or AIT_DATA_DIR is set, that path is used; otherwise the OS default data home.
 // Creates the directory with mode 0700 when missing.
 func AppRoot() (string, error) {

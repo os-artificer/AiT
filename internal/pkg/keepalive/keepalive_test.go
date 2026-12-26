@@ -184,20 +184,6 @@ func TestWatch_DiskPercentStillOverDoesNotRestart(t *testing.T) {
 	}
 }
 
-func TestWriteCPUMax_FakeSysfs(t *testing.T) {
-	dir := t.TempDir()
-	if err := WriteCPUMax(dir, 50); err != nil {
-		t.Fatal(err)
-	}
-	data, err := os.ReadFile(filepath.Join(dir, "cpu.max"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if string(data) != "50000 100000\n" {
-		t.Fatalf("cpu.max=%q", data)
-	}
-}
-
 func TestAcquire_SecondFails(t *testing.T) {
 	dir := t.TempDir()
 	_, _, lock := Layout(dir)

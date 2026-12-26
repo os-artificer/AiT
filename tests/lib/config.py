@@ -84,7 +84,6 @@ class TestConfig:
     jump_hosts: list[str] = field(default_factory=list)
     ai: AIConfig = field(default_factory=AIConfig)
     features: Features = field(default_factory=Features)
-    keyring_password: str = "ait-e2e-test"
     lang: str = "en_US.UTF-8"
     config_path: Path | None = None
     loaded: bool = False
@@ -148,10 +147,6 @@ def load_config(path: Path | None = None) -> TestConfig:
             lrzsz=bool(feat_block.get("lrzsz", False)),
             zmodem_chain=bool(feat_block.get("zmodem_chain", False)),
         ),
-        keyring_password=str(
-            env_block.get("keyring_password")
-            or os.environ.get("AIT_KEYRING_FILE_PASSWORD", "ait-e2e-test")
-        ),
         lang=str(env_block.get("lang", "en_US.UTF-8")),
         config_path=cfg_path if cfg_path.is_file() else None,
         loaded=cfg_path.is_file(),
@@ -174,7 +169,6 @@ def cli_base_env(cfg: TestConfig, ait_home: Path | str) -> dict[str, str]:
     env = {
         "LANG": cfg.lang,
         "LC_ALL": cfg.lang,
-        "AIT_KEYRING_FILE_PASSWORD": cfg.keyring_password,
         "AIT_AI_EXPERIMENTAL": "",
     }
     if cfg.features.insecure_ssh:

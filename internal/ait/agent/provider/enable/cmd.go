@@ -23,7 +23,6 @@ import (
 	provshared "github.com/os-artificer/AiT/internal/ait/agent/provider/shared"
 	"github.com/os-artificer/AiT/internal/pkg/ai/provider"
 	"github.com/os-artificer/AiT/internal/pkg/config"
-	"github.com/os-artificer/AiT/internal/pkg/creds"
 	pkghelpdoc "github.com/os-artificer/AiT/internal/pkg/helpdoc"
 	"github.com/os-artificer/AiT/internal/pkg/ollama"
 
@@ -75,7 +74,7 @@ func New() *cobra.Command {
 					_ = config.Save(cfg)
 					return err
 				}
-			} else if _, err := creds.GetProviderAPIKey(id); err != nil {
+			} else if key, _ := cfg.GetKey("ai.providers." + id + ".api_key"); key == "" {
 				_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "AiT: warning: no API key for %s (%s)\n", id, apiKeyHint(id))
 			}
 

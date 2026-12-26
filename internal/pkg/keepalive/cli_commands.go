@@ -92,7 +92,7 @@ func newServeCmd() *cobra.Command {
 			}
 			ctx, stop := signal.NotifyContext(parent, os.Interrupt)
 			defer stop()
-			return Serve(ctx, root, listen)
+			return serveHint(Serve(ctx, root, listen))
 		},
 	}
 	cmd.Flags().StringVar(&listen, "listen", "", "HTTP listen address (default "+DefaultListen+")")
@@ -270,6 +270,19 @@ func removeUnit(root, name string) error {
 		return err
 	}
 	return nil
+}
+
+func serveHint(err error) error {
+	if err == nil {
+		return nil
+	}
+	if errors.Is(err, ErrOSPortUnsupported) || errors.Is(err, ErrBackendNotBound) {
+		return errhint.WithTry(err,
+			"Process supervision is not supported on this OS.",
+			toolname.KeepCLI("--help"),
+		)
+	}
+	return err
 }
 
 func daemonHint(err error) error {

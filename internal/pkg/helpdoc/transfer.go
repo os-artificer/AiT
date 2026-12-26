@@ -40,7 +40,7 @@ func transferFlagOrderBlock() string {
 }
 
 const transferAITFlags = `  --session NAME   use a saved session (remote path may omit user@host)
-  --password P     SSH password (stored in OS keyring when using --session)
+  --password P     SSH password (cached locally when using --session)
   --host H         legacy: remote host (do not combine with user@host in paths)
   --user U         legacy: same as -l
   --port N         legacy: same as -p

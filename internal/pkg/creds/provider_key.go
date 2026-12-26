@@ -18,55 +18,58 @@ package creds
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/os-artificer/AiT/internal/pkg/config"
-
-	"github.com/99designs/keyring"
 )
 
-func providerAPIKeyKey(provider string) string {
-	return fmt.Sprintf(keyFmtProviderAPIKey, provider)
-}
-
-// SetProviderAPIKey stores the API key for provider in the OS keyring (key ai/<provider>/api_key).
+// SetProviderAPIKey stores the API key for provider in config.yaml (ai.providers.<id>.api_key).
 // provider must be a known ID such as deepseek or minimax.
-// Returns keyring open or Set errors.
+// Returns config Load/Save errors, or an unknown-provider error.
 func SetProviderAPIKey(provider, key string) error {
-	kr, err := openRing()
+	if !config.IsKnownProvider(provider) {
+		return fmt.Errorf("unknown provider %q", provider)
+	}
+
+	cfg, err := config.Load()
 	if err != nil {
 		return err
 	}
 
-	return kr.Set(keyring.Item{
-		Key:  providerAPIKeyKey(provider),
-		Data: []byte(key),
-	})
+	if err := cfg.SetKey("ai.providers."+provider+".api_key", key); err != nil {
+		return err
+	}
+	return config.Save(cfg)
 }
 
-// GetProviderAPIKey returns the API key for provider from the keyring.
-// For deepseek, falls back to legacy deepseek/api_key and migrates to ai/deepseek/api_key.
-// Returns keyring open/Get errors, including keyring.ErrKeyNotFound when unset.
+// GetProviderAPIKey returns the API key for provider from config.yaml.
+// Returns ErrNotFound when the key is unset, or config Load errors.
 func GetProviderAPIKey(provider string) (string, error) {
-	kr, err := openRing()
+	cfg, err := config.Load()
 	if err != nil {
 		return "", err
 	}
 
-	item, err := getItem(providerAPIKeyKey(provider))
-	if err == nil {
-		return string(item.Data), nil
+	pc, ok := cfg.Provider(provider)
+	if !ok {
+		return "", ErrNotFound
 	}
 
-	if provider != config.ProviderDeepseek {
-		return "", err
+	key := strings.TrimSpace(pc.APIKey)
+	if key == "" {
+		return "", ErrNotFound
 	}
-
-	legacy, legErr := kr.Get(keyLegacyDeepseekAPI)
-	if legErr != nil {
-		return "", err
-	}
-
-	key := string(legacy.Data)
-	_ = SetProviderAPIKey(config.ProviderDeepseek, key)
 	return key, nil
+}
+
+// SetDeepseekAPIKey stores the Deepseek API key in config.yaml (alias for ai.providers.deepseek.api_key).
+// Returns config Load/Save errors from the underlying provider backend.
+func SetDeepseekAPIKey(key string) error {
+	return SetProviderAPIKey(config.ProviderDeepseek, key)
+}
+
+// GetDeepseekAPIKey returns the Deepseek API key from config.yaml.
+// Returns the key string, or ErrNotFound / config Load errors.
+func GetDeepseekAPIKey() (string, error) {
+	return GetProviderAPIKey(config.ProviderDeepseek)
 }

@@ -44,9 +44,9 @@ func ParseAPIKeyConfigKey(key string) (provider string, ok bool) {
 	return "", false
 }
 
-// APIKeyStoredMessage is printed after storing a key in the keyring.
+// APIKeyStoredMessage is printed after storing a key in config.yaml.
 func APIKeyStoredMessage(provider string) string {
-	return fmt.Sprintf("AiT: ai.%s API key stored in keyring", provider)
+	return fmt.Sprintf("AiT: ai.%s API key stored in config", provider)
 }
 
 // MaskSecret masks a secret for display.

@@ -64,45 +64,8 @@ func TestThrottlePause_FitsSample(t *testing.T) {
 	}
 }
 
-func TestWriteCPUMax_AboveOneCore(t *testing.T) {
-	dir := t.TempDir()
-	if err := WriteCPUMax(dir, 150); err != nil {
-		t.Fatal(err)
-	}
-	data, err := os.ReadFile(filepath.Join(dir, "cpu.max"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if string(data) != "150000 100000\n" {
-		t.Fatalf("cpu.max=%q", data)
-	}
-}
-
-func TestWriteIOMax_AndMemoryMax(t *testing.T) {
-	dir := t.TempDir()
-	if err := WriteMemoryMax(dir, 4096); err != nil {
-		t.Fatal(err)
-	}
-	if err := WriteIOMax(dir, 8, 1, 10, 0); err != nil {
-		t.Fatal(err)
-	}
-	io, err := os.ReadFile(filepath.Join(dir, "io.max"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if string(io) != "8:1 rbps=10 wbps=max\n" {
-		t.Fatalf("io.max=%q", io)
-	}
-}
-
 func TestCPURateFromCores_AboveMachine(t *testing.T) {
-	if _, ok := cpuRateFromCores(150, 1); ok {
-		t.Fatal("150% of one core on a 1-core machine must not be a Windows hard cap")
-	}
-	rate, ok := cpuRateFromCores(150, 8)
-	if !ok || rate <= 100 {
-		t.Fatalf("rate=%d ok=%v", rate, ok)
-	}
+	t.Skip("KP5 Windows portion retired: Job Object CPU rate hard-cap removed")
 }
 
 func TestDirUsage_BudgetIsOver(t *testing.T) {

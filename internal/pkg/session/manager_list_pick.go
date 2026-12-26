@@ -78,7 +78,7 @@ func (m *Manager) PickSessionFrom(in io.Reader, out io.Writer) (string, error) {
 }
 
 // Delete removes one session after optional confirmation (unless force is true).
-// Clears keyring unlock material and scrollback sidecar files. Returns store lookup/delete errors.
+// Clears local unlock material and scrollback sidecar files. Returns store lookup/delete errors.
 func (m *Manager) Delete(idOrAlias string, force bool) error {
 	sess, err := m.Store.GetSession(idOrAlias)
 	if err != nil {
@@ -99,7 +99,7 @@ func (m *Manager) Delete(idOrAlias string, force bool) error {
 }
 
 // DeleteAll removes every session after optional confirmation (unless force is true).
-// Clears per-session keyring entries and scrollback files. Returns store.DeleteAllSessions errors.
+// Clears per-session unlock entries and scrollback files. Returns store.DeleteAllSessions errors.
 func (m *Manager) DeleteAll(force bool) error {
 	if !force {
 		fmt.Print(confirmDeleteAllPrompt)

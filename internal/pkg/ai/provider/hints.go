@@ -25,7 +25,7 @@ import (
 const (
 	hintSetCloudKeysOrOllama   = "Set a cloud provider API key or enable tiered Ollama routing."
 	hintSetCloudAPIKey         = "Set an API key for a cloud provider."
-	hintStoreAPIKeyInKeyring   = "Store the provider API key in the OS keyring."
+	hintStoreAPIKeyInKeyring   = "Store the provider API key in config.yaml."
 	hintProvideChatMessage     = "Provide a goal on the command line or in the Agent Loop."
 	hintEnableProviderOverride = "Enable the provider before using it as --model override."
 )
@@ -43,7 +43,7 @@ var (
 	HintAIHelp = hintAIHelp
 	// HintOllamaSetup is the ait agent ollama setup Try line.
 	HintOllamaSetup = hintOllamaSetup
-	// HintStoreAPIKeyInKeyring explains keyring storage in API key errors.
+	// HintStoreAPIKeyInKeyring explains config.yaml storage in API key errors.
 	HintStoreAPIKeyInKeyring = hintStoreAPIKeyInKeyring
 	// HintSetCloudAPIKey is the one-line cloud API key setup hint.
 	HintSetCloudAPIKey = hintSetCloudAPIKey

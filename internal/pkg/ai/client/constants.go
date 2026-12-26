@@ -62,6 +62,5 @@ const (
 	errProviderDisabledFmt      = "provider %q is disabled (%s)"
 	errProviderNoAPIKeyFmt      = "provider %q has no API key (%s)"
 	errAPIKeyNotSetFmt          = "%s API key not set"
-	errAPIKeyNotSetWithHintFmt  = "%s API key not set (%s)"
 	errProviderOverrideCloudFmt = "provider override must be a cloud provider (%s or %s)"
 )

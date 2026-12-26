@@ -19,6 +19,7 @@ package client
 import (
 	"context"
 	"net/http"
+	"strings"
 
 	"github.com/os-artificer/AiT/internal/pkg/ai/models"
 	"github.com/os-artificer/AiT/internal/pkg/ai/provider"
@@ -89,8 +90,22 @@ func (c *Client) providerReachable(ctx context.Context, httpClient *http.Client,
 		}
 		return models.KeyNo
 	}
-	if _, err := creds.GetProviderAPIKey(id); err != nil {
+	if providerAPIKey(c.cfg, id) == "" {
 		return models.KeyNo
 	}
 	return models.KeyYes
+}
+
+func providerAPIKey(cfg *config.Config, id string) string {
+	if pc, ok := cfg.Provider(id); ok {
+		if key := strings.TrimSpace(pc.APIKey); key != "" {
+			return key
+		}
+	}
+
+	key, err := creds.GetProviderAPIKey(id)
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(key)
 }

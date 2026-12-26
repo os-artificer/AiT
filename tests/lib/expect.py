@@ -260,9 +260,6 @@ def runner_env_from(
     env = os.environ.copy()
     env.update(cli_base_env(cfg, ait_home))
     env["AIT_HOME"] = str(ait_home)
-    env["AIT_KEYRING_BACKEND"] = "file"
-    env["AIT_KEYRING_DIR"] = str(ait_home / "keyring")
-    env["AIT_KEYRING_FILE_PASSWORD"] = cfg.keyring_password
     env["LANG"] = cfg.lang
     env["LC_ALL"] = cfg.lang
     # Clear inherited shell export so smoke/SSH fixtures control the gate explicitly.

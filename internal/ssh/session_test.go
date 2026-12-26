@@ -32,9 +32,7 @@ func sessionTestEnv(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", dir)
 	t.Setenv("XDG_DATA_HOME", dir)
-	t.Setenv("AIT_KEYRING_BACKEND", "file")
-	t.Setenv("AIT_KEYRING_DIR", dir)
-	t.Setenv("AIT_KEYRING_FILE_PASSWORD", "ait-test")
+	t.Setenv("AIT_HOME", dir)
 }
 
 func seedSessionStore(t *testing.T) {

@@ -67,6 +67,7 @@ type ProviderConfig struct {
 	APIStyle  string `yaml:"api_style"`
 	BaseURL   string `yaml:"base_url"`
 	Model     string `yaml:"model"`
+	APIKey    string `yaml:"api_key,omitempty"`
 	ModelsDir string `yaml:"models_dir,omitempty"` // Ollama only: host path for OLLAMA_MODELS
 }
 
@@ -91,7 +92,7 @@ type ExperimentalConfig struct {
 	Enabled bool `yaml:"enabled"`
 }
 
-// VisionConfig selects a vision-capable model for aitvid / multimodal analysis.
+// VisionConfig selects a vision-capable model for multimodal analysis.
 type VisionConfig struct {
 	Model string `yaml:"model,omitempty"`
 }

@@ -31,11 +31,7 @@ import (
 
 func newTestManager(t *testing.T) *Manager {
 	t.Helper()
-	// Pin the keyring to a per-test file backend so Delete/DeleteAll cannot
-	// touch the host keychain or block on DBus prompts in CI.
-	t.Setenv("AIT_KEYRING_BACKEND", "file")
-	t.Setenv("AIT_KEYRING_DIR", t.TempDir())
-	t.Setenv("AIT_KEYRING_FILE_PASSWORD", "ait-test")
+	t.Setenv("AIT_HOME", t.TempDir())
 	t.Setenv("AIT_SSH_INSECURE", "1")
 	st, err := store.OpenPath(":memory:")
 	if err != nil {

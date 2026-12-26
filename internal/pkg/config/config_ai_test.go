@@ -109,6 +109,26 @@ func TestAgentConfigNormalize_CommandTimeout(t *testing.T) {
 	}
 }
 
+func TestSetGetKey_ProviderAPIKey(t *testing.T) {
+	cfg := &Config{}
+	normalizeAI(cfg)
+
+	if err := cfg.SetKey("ai.providers.deepseek.api_key", "sk-test"); err != nil {
+		t.Fatal(err)
+	}
+	got, err := cfg.GetKey("ai.providers.deepseek.api_key")
+	if err != nil || got != "sk-test" {
+		t.Fatalf("api_key=%q err=%v", got, err)
+	}
+	if err := cfg.SetKey("deepseek.api_key", "sk-alias"); err != nil {
+		t.Fatal(err)
+	}
+	got, err = cfg.GetKey("deepseek.api_key")
+	if err != nil || got != "sk-alias" {
+		t.Fatalf("alias api_key=%q err=%v", got, err)
+	}
+}
+
 func TestValidateMinimaxURLM6(t *testing.T) {
 	cfg := &Config{}
 	normalizeAI(cfg)

@@ -50,7 +50,7 @@ aitssh session --switch [id|alias] [--tmux] [--password] [--force]  # 切换会�
 aitssh session --delete <id|alias|all> [--force]                     # 删除一条或全部已保存会话
 aitssh get [ssh-flags] <paths...> [--session NAME] [--password P]
 aitssh put [ssh-flags] <paths...> [--session NAME] [--password P]
-        # --session 用已保存会话（路径可省略 user@host）；--password 写入 keyring
+        # --session 用已保存会话（路径可省略 user@host）；--password 写入本地解锁缓存
 aitssh config init|view|edit|validate|set|get ...   # YAML 配置；edit 使用 $VISUAL/$EDITOR
 aitssh version / aitssh -V                          # 版本
 ```
@@ -97,11 +97,9 @@ flowchart TD
 ## 快速开始
 
 ```bash
-# AI API 密钥（OS keyring；无头 Linux 上可为 <AppRoot>/keyring 下的加密文件）
+# AI API 密钥写入 config.yaml（ait agent config set）
 # 首次 AI 配置（不是 aissh config）：
 ./bin/ait agent config init
-# 无 D-Bus 的服务器上设置主密码：
-export AIT_KEYRING_FILE_PASSWORD='your-secret'
 ./bin/ait agent config set ai.deepseek.api_key <your-key>
 ./bin/ait agent config set ai.minimax.api_key <your-key>   # 可选第二提供商
 # 别名仍可用：deepseek.api_key、minimax.api_key
@@ -239,13 +237,13 @@ cp configs/ait.example.yaml ~/.local/share/ait/config.yaml
 - 默认启用 known-host 校验（`~/.ssh/known_hosts`）。
 - 新主机请先添加密钥再连接（例如 `ssh-keyscan -H host >> ~/.ssh/known_hosts`）。
 - `AIT_SSH_INSECURE=1` 仅开发用，勿用于生产。
-- `--password` 可能出现在进程列表中；优先使用 keyring 与交互式密钥输入。
+- `--password` 可能出现在进程列表中；优先使用交互式密钥输入。
 
 凭据存储模型：
 
-- SSH 密钥与 AI API 密钥（供 `ait` / `ait agent`）：由 keyring 承载
+- AI API 密钥（供 `ait` / `ait agent`）写在 `config.yaml` 的 `ai.providers.<id>.api_key`
+- SSH 会话解锁口令缓存在 `<AppRoot>/session_unlock.yaml`（0600）
 - SQLite 存元数据与密钥路径，不存明文 SSH 密码
-- 无头环境下可回退到 `<AppRoot>/keyring` 下的加密文件 keyring
 
 ---
 
@@ -310,9 +308,9 @@ SSH 内的元命令前缀是 `!ait`（不是 `!aitssh`）。`!!` 不是 AI 入�
 ├── ait.db            # SQLite 会话库
 ├── repl_history      # aitssh shell 输入历史
 ├── ait_repl_history  # ait shell（工具箱）输入历史（文件名不同）
-├── scrollback/       # 每会话 scrollback 侧车文件
-├── keyring/          # 加密文件 keyring 回退
-└── bin/              # 用户 shell 扩展二进制
+├── scrollback/           # 每会话 scrollback 侧车文件
+├── session_unlock.yaml   # SSH 会话解锁口令缓存
+└── bin/                  # 用户 shell 扩展二进制
 ```
 
 可选：`ai.providers.ollama.models_dir` 可指向如 `<AppRoot>/ollama/models` 的本地模型目录；未配置则不要求该路径存在。
@@ -410,6 +408,6 @@ chain 模式：会话内再嵌套 `ssh` 之后的更深一跳。
 | [`../architecture/overview.md`](../architecture/overview.md) | AiT 工具箱项目结构 |
 | [`../architecture/aissh.md`](../architecture/aissh.md) | 包分层、工作流与源码地图 |
 | [`ait.md`](ait.md) | Agent Loop / `ait agent` |
-| [`../../AGENTS.md`](../../AGENTS.md) | 代码库导向与包职责 |
+| [`../../AGENTS.md`](../../AGENTS.md) | 编码 Agent 导读 |
 | [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md) | 开发流程与编码规范 |
 | [`../../README.md`](../../README.md) | 项目概览与安装 |

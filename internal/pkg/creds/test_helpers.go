@@ -18,19 +18,16 @@ package creds
 
 import "testing"
 
-// UseFileBackend pins the process keyring to an isolated file backend for t.
-// Call from tests that exercise Set/Get API keys without touching the OS login keychain.
+// UseFileBackend pins AIT_HOME to a temp directory so tests do not touch the real AppRoot.
+// Call from tests that exercise Set/Get API keys or session unlock material.
 func UseFileBackend(t testing.TB) {
 	t.Helper()
-	dir := t.TempDir()
-	t.Setenv(envBackend, "file")
-	t.Setenv(envFileDir, dir)
-	t.Setenv(envFilePassword, "ait-test")
+	t.Setenv("AIT_HOME", t.TempDir())
 }
 
-// SkipIfNeedsSecrets skips tests that would require host keychain or live API keys.
+// SkipIfNeedsSecrets skips tests that would require live API keys.
 // Use for optional integration paths; prefer mocks or UseFileBackend for unit coverage.
 func SkipIfNeedsSecrets(t testing.TB) {
 	t.Helper()
-	t.Skip("skipped: requires host secrets / keychain (use file backend or mocks in unit tests)")
+	t.Skip("skipped: requires host secrets / live API keys (use mocks or temp AIT_HOME in unit tests)")
 }

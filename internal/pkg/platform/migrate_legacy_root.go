@@ -85,7 +85,7 @@ func dataRootForName(name string) (string, error) {
 	}
 
 	var base string
-	switch runtimeGOOS() {
+	switch osportDataRootKind() {
 	case "windows":
 		base = os.Getenv("LOCALAPPDATA")
 		if base == "" {

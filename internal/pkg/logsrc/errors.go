@@ -19,6 +19,10 @@ package logsrc
 import "errors"
 
 var (
+	// ErrBackendNotBound means appinit.MustInit has not installed a Logs backend.
+	ErrBackendNotBound = errors.New("log backend not bound")
+	// ErrLogsUnsupported means system log sources are unavailable on this OS.
+	ErrLogsUnsupported = errors.New("system log sources unsupported on this OS")
 	// ErrNoSource means every resolution layer failed or none matched.
 	ErrNoSource = errors.New("no log source available")
 	// ErrToolMissing means a required native tool was not found on PATH.

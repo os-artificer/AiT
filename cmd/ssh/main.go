@@ -19,10 +19,12 @@ package main
 import (
 	"os"
 
+	"github.com/os-artificer/AiT/internal/pkg/appinit"
 	"github.com/os-artificer/AiT/internal/ssh"
 )
 
 func main() {
+	appinit.MustInit()
 	err := aissh.Run(os.Args[1:])
 	if err == nil {
 		return

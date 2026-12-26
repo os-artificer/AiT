@@ -67,6 +67,8 @@ func (c *Config) setProviderField(id, field, value string) error {
 			return err
 		}
 		p.ModelsDir = dir
+	case "api_key":
+		p.APIKey = strings.TrimSpace(value)
 	default:
 		return errors.New("unknown provider field: " + field)
 	}
@@ -95,6 +97,8 @@ func (c *Config) getProviderField(id, field string) (string, error) {
 		return p.APIStyle, nil
 	case "models_dir":
 		return p.ModelsDir, nil
+	case "api_key":
+		return p.APIKey, nil
 	default:
 		return "", errors.New("unknown provider field: " + field)
 	}

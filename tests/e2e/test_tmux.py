@@ -21,7 +21,6 @@ def tmux_runner(test_config, tmp_path):
         test_config.binary,
         home,
         base_env={
-            "AIT_KEYRING_FILE_PASSWORD": test_config.keyring_password,
             "LANG": test_config.lang,
         },
     )

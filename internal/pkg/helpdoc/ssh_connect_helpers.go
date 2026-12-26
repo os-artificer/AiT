@@ -50,7 +50,7 @@ AiT flags:
   --save          save session to SQLite (no alias required; list by session id)
   --alias name    save session under this alias (implies --save); use with %s
   --tmux          use remote tmux for shell persistence (interactive only; implies --save)
-  --password P    SSH password (stored in OS keyring for session unlock)
+  --password P    SSH password (cached locally for session unlock)
   --host H        legacy: remote host (same as positional destination; do not combine)
   --user U        legacy: same as -l
   --port N        legacy: same as -p

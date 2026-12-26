@@ -24,7 +24,7 @@ import (
 )
 
 const (
-	introMain     = "Enable routing to a provider. Cloud providers need an API key in config or keyring."
+	introMain     = "Enable routing to a provider. Cloud providers need an API key in config.yaml."
 	introOllama   = "For ollama, also runs availability checks (install [y/N] unless --yes / --no-install)."
 	providersBody = "  deepseek, minimax, ollama\n"
 	flagsOllama   = `  -y, --yes            Allow install without prompting

@@ -44,8 +44,7 @@ make test-e2e         # 填好 config.local.yaml 后的本地全量
 | `AIT_TEST_SSH_PORT` | 覆盖 `ssh.primary.port` |
 | `AIT_TEST_SSH_INNER_HOST` | 覆盖 `ssh.inner.host` |
 | `AIT_TEST_DEEPSEEK_KEY` | 覆盖 `ai.deepseek_key` |
-| `AIT_KEYRING_FILE_PASSWORD` | 密钥环文件后端密码 |
-| `AIT_AI_EXPERIMENTAL` | 遗留环境变量（可选）；Agent 默认由 `ait` / `ait agent` 开启 |
+| `AIT_AI_EXPERIMENTAL` | 遗留环境变量（可选）；Agent 默认由 `ait agent` 开启 |
 | `AIT_TEST_USE_MOCK` | 将仓内 `testenv-mock` 注入为 `ssh.primary`，并对它跑 `@ssh` |
 
 ## 运行
@@ -97,4 +96,4 @@ pytest tests/e2e -m "ssh and not destructive" -v
 
 ## 隔离
 
-每个测试在 pytest `tmp_path` 下使用独立的 `AIT_HOME`。密钥环使用带测试密码的文件后端。破坏性测试（`delete all`）标记为 `@pytest.mark.destructive`，在 `make test-e2e` / `make test-e2e-mock` 中默认排除。
+每个测试在 pytest `tmp_path` 下使用独立的 `AIT_HOME`。破坏性测试（`delete all`）标记为 `@pytest.mark.destructive`，在 `make test-e2e` / `make test-e2e-mock` 中默认排除。

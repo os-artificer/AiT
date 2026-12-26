@@ -139,9 +139,9 @@ func TestSample_DiskMountMatchesPlatform(t *testing.T) {
 }
 
 func TestProtoStatsFromRaw_Rates(t *testing.T) {
-	prev := protoRaw{tcpIn: 10, tcpOut: 20, tcpRetrans: 1, udpIn: 5, arpLookups: 2}
-	cur := protoRaw{tcpIn: 30, tcpOut: 50, tcpRetrans: 3, tcpEstab: 4, tcpOpens: 7,
-		udpIn: 15, udpNoPort: 1, arpLookups: 12, arpEnts: 3, arpIncomp: 1}
+	prev := ProtoRaw{TCPIn: 10, TCPOut: 20, TCPRetrans: 1, UDPIn: 5, ARPLookups: 2}
+	cur := ProtoRaw{TCPIn: 30, TCPOut: 50, TCPRetrans: 3, TCPEstab: 4, TCPOpens: 7,
+		UDPIn: 15, UDPNoPort: 1, ARPLookups: 12, ARPEnts: 3, ARPIncomp: 1}
 	got := protoStatsFromRaw(cur, prev, 2, true)
 	if got.TCP.InPerSec != 10 || got.TCP.OutPerSec != 15 || got.TCP.RetransPerSec != 1 {
 		t.Fatalf("tcp rates: %+v", got.TCP)

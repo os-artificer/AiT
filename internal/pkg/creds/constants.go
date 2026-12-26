@@ -16,9 +16,7 @@
 
 package creds
 
-// Keyring — API key path templates.
-const (
-	keyFmtProviderAPIKey = "ai/%s/api_key"
-	keyLegacyDeepseekAPI = "deepseek/api_key"
-	keyFmtSessionUnlock  = "session/%s/unlock"
-)
+import "errors"
+
+// ErrNotFound is returned when a requested secret is missing from config or the session unlock file.
+var ErrNotFound = errors.New("secret not found")

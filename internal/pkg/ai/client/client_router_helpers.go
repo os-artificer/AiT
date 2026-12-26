@@ -20,7 +20,6 @@ import (
 	"fmt"
 
 	"github.com/os-artificer/AiT/internal/pkg/ai/provider"
-	"github.com/os-artificer/AiT/internal/pkg/ai/router"
 	"github.com/os-artificer/AiT/internal/pkg/config"
 	"github.com/os-artificer/AiT/internal/pkg/errhint"
 )
@@ -43,18 +42,4 @@ func newClientProviderOverrideErr(cfg *config.Config, override ProviderID, slots
 		provider.ConfigSetAPIKeyCmd(string(override)),
 		provider.ConfigGetAPIKeyCmd(string(override)),
 	)
-}
-
-func newClientDefaultCloudKeyErr(cfg *config.Config, override ProviderID, slots map[ProviderID]*providerSlot) error {
-	if override != "" {
-		return nil
-	}
-	cloud := cfg.DefaultProviderID()
-	if !hasCloudSlot(slots) {
-		return nil
-	}
-	if _, ok := slots[cloud]; ok {
-		return nil
-	}
-	return fmt.Errorf(errAPIKeyNotSetWithHintFmt, cloud, router.APIKeyHint(cloud))
 }

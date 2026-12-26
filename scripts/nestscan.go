@@ -15,7 +15,7 @@
 **/
 
 // Command nestscan fails when production Go has control-flow nesting depth >= 3
-// (if / for / range / switch / select), matching go-structure §9.
+// (if / for / range / switch / select), matching docs/standards/go.md §9.
 //
 // Usage (from module root):
 //

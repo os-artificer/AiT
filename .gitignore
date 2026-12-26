@@ -69,8 +69,9 @@ ait.db
 *.db-journal
 repl_history
 keyring/
+session_unlock.yaml
 
-# Editor / IDE ( .cursor/rules/ is tracked intentionally )
+# Editor / IDE
 .vscode/
 .idea/
 .codebuddy

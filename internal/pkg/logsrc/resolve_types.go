@@ -94,8 +94,15 @@ type Capability struct {
 
 // Chains returns the platform-specific source name → layer chain map. Layers
 // are ordered most preferred first.
-func Chains() map[string][]Layer {
-	return platformChains()
+//
+// Returns ErrBackendNotBound when appinit.MustInit has not run, or
+// ErrLogsUnsupported when this OS has no system log sources.
+func Chains() (map[string][]Layer, error) {
+	logs, err := activeLogs()
+	if err != nil {
+		return nil, err
+	}
+	return logs.Chains()
 }
 
 // DefaultSourceName returns the source used when -S is omitted.

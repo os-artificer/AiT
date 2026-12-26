@@ -1,14 +1,15 @@
-# ait — Agent 交互入口
+# ait — 工具箱入口与 Ops AI Agent
 
-无参 `ait` 或 `ait agent` 进入 Agent Loop。未配置 AI 时退出，stderr 打印 `AI not configured` 与 `Try:`（DeepSeek、Minimax、Ollama、`ait agent --help`）。
+无参 `ait` 或 `ait shell` 打开工具箱 REPL（提示符 `ait>`）。Agent Loop 仅经 `ait agent` 进入。未配置 AI 时，`ait agent` 退出并在 stderr 打印 `AI not configured` 与 `Try:`（DeepSeek、Minimax、Ollama、`ait agent --help`）。
 
-顶层可分发插件：`ait ssh`、`ait log`、`ait img`、`ait host`、`ait keep`。`ait shell` 是工具箱 REPL（提示符 `ait>`）；`install` / `update` / `upgrade` 仅在该 REPL 内置，不在顶层 argv。
+顶层可分发插件：`ait ssh`、`ait log`、`ait img`、`ait host`、`ait keep`。`install` / `update` / `upgrade` 仅在工具箱 REPL 内置，不在顶层 argv。顶层自由文本（如 `ait list files`）为未知命令，并提示 `Try: ait agent`。
 
 ## 用法
 
 ```bash
-ait                              # Agent Loop（默认）
-ait agent [goal...]              # 同一 Loop；可带初始目标
+ait                              # 工具箱 shell（ait>）
+ait shell                        # 同一工具箱 REPL
+ait agent [goal...]              # Agent Loop；可带初始目标
 ait agent --plain [goal...]      # 纯文本界面（仅 ait agent）
 ait agent connect user@host      # 远程 Agent Loop
 ait agent user@host              # 同上（裸 destination）
@@ -20,13 +21,12 @@ ait agent config init|view|edit|validate|set|get
 ait --ai-experimental …          # 进程内开启实验门禁（不写 config）
 ait ssh user@host.example.com    # 插件分发（不进 REPL）
 ait log search error
-ait shell                        # 工具箱 REPL
 ait version / ait -V             # 版本
 ait -h                           # 根帮助（仅单独 help/-h/--help）
 ait shell -h                     # 工具箱 REPL 帮助
 ```
 
-首词不是保留路由（`agent` / `shell` / `version`）、已发现插件名或单独的 help/version 时，整段 argv 当作 Loop 初始目标（如 `ait list files`）。顶层 `ait install …` 等也会进 Loop，**不会**执行 shell 安装。
+自然语言目标写在 `ait agent` 之后（如 `ait agent list files`）。
 
 ## Agent Loop
 
@@ -35,9 +35,9 @@ ait shell -h                     # 工具箱 REPL 帮助
 - 无 one-shot `ask` / `agent` 子命令；多轮任务用 Loop。
 - 远程：`ait agent connect <destination>` 或 `ait agent <destination>`。
 
-关闭实验能力：`ait agent config set ai.experimental.enabled false` 或 `AIT_AI_EXPERIMENTAL=0`。云提供商需 API key；`ai.tiered.enabled` 时短提示可走本机 Ollama（仍需 Ollama 可达）。
+关闭实验能力：`ait agent config set ai.experimental.enabled false` 或 `AIT_AI_EXPERIMENTAL=0`。云提供商需 API key（`ait agent config set ai.<provider>.api_key`，写入 `config.yaml`）。任一已启用云提供商配置了 API key 即可启动 `ait agent`；`ai.default` 未配置 key 时，请求走其他已配置 key 的云提供商。`ai.tiered.enabled` 时短提示可走本机 Ollama（仍需 Ollama 可达）。
 
-## 工具箱 shell（`ait shell`）
+## 工具箱 shell（`ait` / `ait shell`）
 
 ```text
 ait> help
@@ -65,7 +65,7 @@ ait> exit
 
 ## install / update / upgrade
 
-仅在 **`ait shell`** 内从 [GitHub Release](https://github.com/os-artificer/AiT/releases) 拉取官方二进制。官方插件：`ssh`、`log`、`img`、`host`、`keep`。
+在工具箱 shell（`ait` 或 `ait shell`）中从 [GitHub Release](https://github.com/os-artificer/AiT/releases) 拉取官方二进制。官方插件：`ssh`、`log`、`img`、`host`、`keep`。
 
 `upgrade` 不接受插件名。无参时更新 `ait` 与已装官方插件。`update` 可带插件名，只更新已装官方插件。
 

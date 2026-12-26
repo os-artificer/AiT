@@ -33,7 +33,7 @@ type Collector struct {
 	prevDiskWrite uint64
 	prevNetRx     uint64
 	prevNetTx     uint64
-	prevProto     protoRaw
+	prevProto     ProtoRaw
 	prevProcIO    map[int32]uint64
 	prevTime      time.Time
 	havePrev      bool

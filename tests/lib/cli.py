@@ -41,8 +41,6 @@ class AITRunner:
         env = os.environ.copy()
         env.update(self.base_env)
         env["AIT_HOME"] = str(self.ait_home)
-        env["AIT_KEYRING_BACKEND"] = "file"
-        env["AIT_KEYRING_DIR"] = str(self.ait_home / "keyring")
         if extra:
             env.update(extra)
         return env

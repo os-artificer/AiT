@@ -28,9 +28,9 @@ cmd/ait → internal/ait（包名 ait：Run、Execute、help）
 
 | argv | 路由 |
 |------|------|
-| （空） | `loop.Run` — Agent Loop |
+| （空） | 工具箱 REPL（`shell.RunREPL`；同 `ait shell`） |
 | 单独 `version` / `-V` / `--version` | 打印版本行 |
-| 单独 `help` / `-h` / `--help` | `WriteRootHelp`（仅单 token；`ait help ssh` 等作 Loop 目标） |
+| 单独 `help` / `-h` / `--help` | `WriteRootHelp`（仅单 token） |
 | `agent`（无后续，可带 `--plain`） | `loop.Run` |
 | `agent` + 管理动词 | `agent.RunAdmin`（`connect` / `model` / `provider` / `ollama` / `config`） |
 | `agent <destination>` | `RunAdmin` → `connect`（`LooksLikeConnectDestination`） |
@@ -39,7 +39,7 @@ cmd/ait → internal/ait（包名 ait：Run、Execute、help）
 | `shell -h` / `shell --help` | `WriteShellHelp` |
 | `shell` 带其他参数 | `unknown ait shell command`，提示使用 `ait shell` |
 | `ssh`、`log`、`img`、`host`、`keep` 等 | 可解析时 `dispatch.RunPlugin`（遗留别名经 `ResolvePluginName` / `LegacyPluginNames`） |
-| 其他首词 | `loop.Run`，拼接 argv 为初始目标（例如 `ait list files`；顶层 `ait install` 亦进 Loop） |
+| 其他首词 | 未知命令 + `Try: ait agent`（含自由文本与单独 `--plain`） |
 
 ## 关键类型
 

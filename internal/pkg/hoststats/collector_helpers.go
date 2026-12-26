@@ -19,7 +19,6 @@ package hoststats
 import (
 	"context"
 	"fmt"
-	"runtime"
 	"strings"
 
 	"github.com/shirou/gopsutil/v4/cpu"
@@ -38,10 +37,8 @@ type netCounters struct {
 }
 
 func defaultMount() string {
-	if runtime.GOOS == "windows" {
-		return "C:\\"
-	}
-	return "/"
+	// Paths leaf owns the default mount formula (AH63); HostMetrics may mirror it.
+	return osportDefaultMount()
 }
 
 func fillCPUStat(ctx context.Context, snap *Snapshot) error {

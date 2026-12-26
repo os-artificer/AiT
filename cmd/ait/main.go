@@ -20,9 +20,11 @@ import (
 	"os"
 
 	"github.com/os-artificer/AiT/internal/ait"
+	"github.com/os-artificer/AiT/internal/pkg/appinit"
 )
 
 func main() {
+	appinit.MustInit()
 	if err := ait.Run(os.Args[1:]); err != nil {
 		os.Exit(1)
 	}

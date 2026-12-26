@@ -34,8 +34,8 @@ cmd/log/main.go
 - **Filter** — 关键字 AND、正则、`--expr`（AND / OR / NOT）、级别、时间；所有后端共用一套 Go 实现。
 - **Limit** — 最近 N 条*匹配*（不是扫描 N 条）。支持反向的后端在拿到 N 条最新匹配后停止。`-f` 忽略 `-n` / `--head`。
 - **Resolver** — 可注入 `LookPath` / `Notice` / `Now` 供测试（`--backend builtin` → 零 LookPath）。
-- **Chains** — `chains_linux.go` / `chains_darwin.go` / `chains_windows.go` / 桩 `chains_other.go`。
-- **macOS `log show`**：`WindowedSource` / `WindowedSourceFor` 无过滤 last-N 按 `5m→1h→6h→24h→7d` 扩窗；关键字 / 正则 / `--expr` 进 `--predicate`，只扩到 `1h`（更宽用 `--since`）。`journalctl` 仅对关键字 / 正则加 `-g`。`chains_darwin.go` 对 `system` 先试 ndjson `log show`，再试 syslog 风格，最后 `/var/log/system.log`。
+- **Chains / kmsg** — OS 链路与 Linux kmsg 实装在 `osport/os/{linux,darwin}`；门面 `logsrc` 提供可移植 Layer 构建器与 argv/解析，经 `Logs` Backend 装配。缺席 OS → `ErrLogsUnsupported`（不再返回空 map 假装有源）。
+- **macOS `log show`**：`WindowedSource` / `WindowedSourceFor` 无过滤 last-N 按 `5m→1h→6h→24h→7d` 扩窗；关键字 / 正则 / `--expr` 进 `--predicate`，只扩到 `1h`（更宽用 `--since`）。`journalctl` 仅对关键字 / 正则加 `-g`。Darwin `system` 链先试 ndjson `log show`，再试 syslog 风格，最后 `/var/log/system.log`。
 - **`--expr`** — `ParseExpr` / `Expr.Eval` 在 `expr.go` + `expr_helpers.go`；与关键字 / `-e` 的互斥在 `queryflags`。
 - Stage B 二进制读取器（`.journal` / `.asl` / `.evtx`）列为 `Available: false, Reason: "not implemented"`。
 
@@ -45,4 +45,4 @@ cmd/log/main.go
 
 ## 验收 ID
 
-见 change-acceptance.mdc：**LG1–LG22**、**PG1–PG3**、**FB1–FB4**、**BI1–BI4**。
+见 [change-acceptance.md](../standards/change-acceptance.md)：**LG1–LG22**、**PG1–PG3**、**FB1–FB4**、**BI1–BI4**。

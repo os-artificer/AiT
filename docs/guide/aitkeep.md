@@ -39,7 +39,7 @@ aitkeep version
 | `keepalive.lock` | 每个 AppRoot 只允许一个 `serve` |
 | `keepalive.sock` | Unix 管理套接字 |
 
-在 Windows 上，管理端点是由 AppRoot 路径派生的命名管道，因此两个家目录不会共用同一根管道。
+Windows 上 Supervisor / Limiter Backend 缺席（命名管道与 Job Object 已移除；`ErrOSPortUnsupported`）。产品一等支持为 Linux（`osport/os/unix` Supervisor + `os/linux` cgroup Limiter）与 macOS（同一 Unix Supervisor、无 Limiter）。
 
 `GET /ping` 返回 `200`、`text/plain`，正文为 `pong\n`。其他方法或路径返回 `404`。默认监听地址是 `127.0.0.1:8757`（`--listen` 或 yaml 的 `listen`）。写进 yaml 的监听地址在下一次启动 `serve` 时生效。
 
@@ -66,7 +66,7 @@ units:
 | 限制 | 含义 | 超限时 |
 |------|------|--------|
 | `cpu_percent` | 相对一核的百分比（`150` 表示 1.5 核） | 内核接受时做硬帽；否则在每个 1s 采样内暂停，持续超限运行 10s 后杀死 |
-| `memory_bytes` | 进程树 RSS | Linux 的 `memory.max` 或 Windows job 内存限制；否则墙钟 10s 后杀死。进程不会被暂停 |
+| `memory_bytes` | 进程树 RSS | Linux 的 `memory.max`；否则墙钟 10s 后杀死。进程不会被暂停 |
 | `disk_read_bps` / `disk_write_bps` | 进程树每秒字节数 | 可用时写 Linux `io.max`；否则与 CPU 相同的暂停后杀死路径 |
 | `disk_io_percent` | 块设备忙碌百分比，含其他进程 | 仅当本进程在窗口内也有读写时，10s 后杀死。空闲进程不动。无设备统计 → `io=unsupported` |
 | `disk_space_bytes` | `cwd` 下普通文件字节总和 | 终止且不重启 |

@@ -17,20 +17,17 @@
 package creds
 
 import (
+	"errors"
+	"os"
+	"strings"
 	"testing"
 
-	"github.com/99designs/keyring"
 	"github.com/os-artificer/AiT/internal/pkg/config"
+	"github.com/os-artificer/AiT/internal/pkg/platform"
 )
 
-func testKeyringEnv(t *testing.T) {
-	t.Helper()
-	t.Setenv("AIT_KEYRING_BACKEND", "file")
-	t.Setenv("AIT_KEYRING_DIR", t.TempDir())
-}
-
-func TestProviderAPIKey_AliasMigrationM9(t *testing.T) {
-	testKeyringEnv(t)
+func TestProviderAPIKey_RoundTripConfig(t *testing.T) {
+	UseFileBackend(t)
 
 	const key = "secret-deep"
 	if err := SetDeepseekAPIKey(key); err != nil {
@@ -45,41 +42,38 @@ func TestProviderAPIKey_AliasMigrationM9(t *testing.T) {
 		t.Fatalf("alias get=%q err=%v", alias, err)
 	}
 
-	kr, err := openRing()
+	cfg, err := config.Load()
 	if err != nil {
 		t.Fatal(err)
 	}
-	item, err := kr.Get(providerAPIKeyKey(config.ProviderDeepseek))
-	if err != nil || string(item.Data) != key {
-		t.Fatalf("keyring ai/deepseek/api_key: err=%v data=%q", err, item.Data)
+	pc, ok := cfg.Provider(config.ProviderDeepseek)
+	if !ok || pc.APIKey != key {
+		t.Fatalf("config api_key=%q ok=%v", pc.APIKey, ok)
+	}
+
+	path, err := platform.ConfigPath()
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), "api_key:") || !strings.Contains(string(raw), key) {
+		t.Fatalf("config.yaml missing api_key: %s", raw)
 	}
 }
 
-func TestProviderAPIKey_LegacyDeepseekMigrates(t *testing.T) {
-	testKeyringEnv(t)
+func TestProviderAPIKey_Missing(t *testing.T) {
+	UseFileBackend(t)
 
-	const key = "legacy-key"
-	kr, err := openRing()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := kr.Set(keyring.Item{Key: "deepseek/api_key", Data: []byte(key)}); err != nil {
-		t.Fatal(err)
-	}
-
-	got, err := GetProviderAPIKey(config.ProviderDeepseek)
-	if err != nil || got != key {
-		t.Fatalf("got=%q err=%v", got, err)
-	}
-
-	item, err := kr.Get(providerAPIKeyKey(config.ProviderDeepseek))
-	if err != nil || string(item.Data) != key {
-		t.Fatalf("migrated key missing: err=%v", err)
+	if _, err := GetProviderAPIKey(config.ProviderDeepseek); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("want ErrNotFound, got %v", err)
 	}
 }
 
 func TestProviderAPIKey_Minimax(t *testing.T) {
-	testKeyringEnv(t)
+	UseFileBackend(t)
 
 	const key = "mini-secret"
 	if err := SetProviderAPIKey(config.ProviderMinimax, key); err != nil {

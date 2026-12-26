@@ -25,6 +25,6 @@ const (
 	dbFile                 = "ait.db"
 	scrollbackDir          = "scrollback"
 	historyBasename        = "repl_history"
-	keyringDirName         = "keyring"
+	sessionUnlockFileName  = "session_unlock.yaml"
 	binDirName             = "bin"
 )

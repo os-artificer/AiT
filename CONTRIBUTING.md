@@ -4,11 +4,11 @@ Thank you for contributing to **AiT** (AI Terminal). This document summarizes th
 
 - Module path: `github.com/os-artificer/AiT`
 - Requires **Go 1.25+** (see [`go.mod`](go.mod))
-- Before opening a PR, run the merge gate in [`.cursor/rules/change-acceptance.mdc`](.cursor/rules/change-acceptance.mdc): `make fmt`, `make vet`, `make test`, `make build`, `make test-cross`
+- Before opening a PR, run the merge gate in [`docs/standards/change-acceptance.md`](docs/standards/change-acceptance.md): `make fmt`, `make vet`, `make test`, `make build`, `make test-cross`, `make check-generate`
 
-The canonical source for coding rules is [`.cursor/rules/go-structure.mdc`](.cursor/rules/go-structure.mdc), [`.cursor/rules/package-layering.mdc`](.cursor/rules/package-layering.mdc), and [`.cursor/rules/code-reuse.mdc`](.cursor/rules/code-reuse.mdc). **When you change coding conventions, update those files and [`CONTRIBUTING.md`](CONTRIBUTING.md).**
+The canonical source for coding rules is [`docs/standards/go.md`](docs/standards/go.md), [`docs/standards/cli.md`](docs/standards/cli.md), and [`docs/standards/project.md`](docs/standards/project.md). **When you change coding conventions, update those files and [`CONTRIBUTING.md`](CONTRIBUTING.md).**
 
-For CLI commands, `--help` text must match the SSH connect-style layout: shared helpers in [`internal/pkg/helpdoc`](internal/pkg/helpdoc), command body in `internal/ssh/<cmd>/help.go`; see [`.cursor/rules/cli-help.mdc`](.cursor/rules/cli-help.mdc). Compare with `aitssh --help` (SSH connect section) or [`internal/ssh/connect/help.go`](internal/ssh/connect/help.go) before opening a PR.
+For CLI commands, `--help` text must match the shared help layout: shared helpers in [`internal/pkg/helpdoc`](internal/pkg/helpdoc), command body in the command package `help.go`; see [`docs/standards/cli.md`](docs/standards/cli.md). Compare with `aitssh --help` (SSH connect section) or [`internal/ssh/connect/help.go`](internal/ssh/connect/help.go) before opening a PR.
 
 ---
 
@@ -67,9 +67,9 @@ AiT is a Go CLI; directories follow [golang-standards/project-layout](https://gi
 Conventions:
 
 - Prefer extending `internal/ssh/<cmd>` and `internal/pkg/*`; avoid adding top-level directories without reason.
-- **Package layering:** `cmd/ssh` → `internal/ssh` (package `aissh`) → subcommand packages; cross-command reuse in `internal/pkg`. Details: [`docs/architecture/aissh.md#package-layering`](docs/architecture/aissh.md#package-layering) (Cursor: [`.cursor/rules/package-layering.mdc`](.cursor/rules/package-layering.mdc)).
+- **Package layering:** `cmd/ssh` → `internal/ssh` (package `aissh`) → subcommand packages; cross-command reuse in `internal/pkg`. Details: [`docs/architecture/aissh.md#package-layering`](docs/architecture/aissh.md#package-layering) and [`docs/standards/cli.md`](docs/standards/cli.md).
 - `internal/` is module-private — **must not** be imported from outside this module.
-- See [`AGENTS.md`](AGENTS.md) for package layout; see [`docs/architecture/overview.md`](docs/architecture/overview.md) for toolbox structure, [`docs/guide/aissh.md`](docs/guide/aissh.md) for aissh behavior, and [`docs/architecture/aissh.md`](docs/architecture/aissh.md) for aissh implementation.
+- See [`AGENTS.md`](AGENTS.md) for the coding-agent operating guide; see [`docs/architecture/overview.md`](docs/architecture/overview.md) for toolbox structure, [`docs/guide/aissh.md`](docs/guide/aissh.md) for aissh behavior, and [`docs/architecture/aissh.md`](docs/architecture/aissh.md) for aissh implementation.
 
 
 ---
@@ -269,9 +269,9 @@ Run `make fmt` after Go changes. `make fmt` does **not** enforce line width ≤1
 ## Dependencies and security
 
 - **Dependencies**: add only when needed; see [`go.mod`](go.mod); avoid large unrelated deps.
-- **Secrets**: API keys and SSH passwords go in the OS keyring ([`internal/pkg/creds`](internal/pkg/creds)).
-- **Do not**: store passwords in SQLite; log secrets; commit `.env` or credential files.
-- **Development**: use insecure options such as `AIT_SSH_INSECURE=1` only in dev (see [`AGENTS.md`](AGENTS.md) Pitfalls).
+- **Secrets**: API keys go in `config.yaml` (`ai.providers.<id>.api_key`); SSH session unlock material goes in `<AppRoot>/session_unlock.yaml` ([`internal/pkg/creds`](internal/pkg/creds)).
+- **Do not**: store passwords in SQLite; log secrets; commit `.env`, `config.yaml` with real keys, or credential files.
+- **Development**: use insecure options such as `AIT_SSH_INSECURE=1` only in dev (see [`docs/architecture/aissh.md`](docs/architecture/aissh.md)).
 
 ---
 
@@ -290,7 +290,7 @@ Use this shape for every commit (merge commits are exempt):
 - **Subject:** one short English sentence; no trailing period.
 - **Body:** one or more lines that start with `- ` (dash, then space).
 
-Canonical agent rule: [`.cursor/rules/commit-message.mdc`](.cursor/rules/commit-message.mdc). After `make install-git-hooks`, `scripts/git-hooks/commit-msg` rejects other shapes and strips Cursor attribution trailers ([`.cursor/rules/no-cursor-commit-trailer.mdc`](.cursor/rules/no-cursor-commit-trailer.mdc)).
+Canonical rule: [`docs/standards/project.md`](docs/standards/project.md). After `make install-git-hooks`, `scripts/git-hooks/commit-msg` rejects other shapes and strips Cursor attribution trailers.
 
 ---
 
@@ -298,8 +298,11 @@ Canonical agent rule: [`.cursor/rules/commit-message.mdc`](.cursor/rules/commit-
 
 - [ ] `make fmt`
 - [ ] `make vet`
-- [ ] `make test` (run `make test-cross` for cross-platform changes)
-- [ ] New/changed Go code follows **Go coding standards** above (line width, nesting, godoc, responsibility blank lines)
+- [ ] `make test`
+- [ ] `make build`
+- [ ] `make test-cross`
+- [ ] `make check-generate`
+- [ ] New/changed Go code follows [`docs/standards/go.md`](docs/standards/go.md) (line width, nesting, godoc, responsibility blank lines)
 - [ ] No unrelated drive-by refactors
 - [ ] No secrets, `.env`, or local credentials committed
 
@@ -314,7 +317,9 @@ Canonical agent rule: [`.cursor/rules/commit-message.mdc`](.cursor/rules/commit-
 | [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Code of conduct |
 | [`docs/guide/aissh.md`](docs/guide/aissh.md) | aissh user guide |
 | [`docs/architecture/aissh.md`](docs/architecture/aissh.md) | aissh implementation (package layering, workflows) |
-| [`AGENTS.md`](AGENTS.md) | Code layout and agent orientation |
+| [`AGENTS.md`](AGENTS.md) | Coding-agent operating guide |
 | [`docs/architecture/overview.md`](docs/architecture/overview.md) | AiT toolbox project structure |
-| [`.cursor/rules/go-structure.mdc`](.cursor/rules/go-structure.mdc) | Canonical Go rules (sync with Cursor / agents) |
-| [`.cursor/rules/project.mdc`](.cursor/rules/project.mdc) | Project scope and build conventions |
+| [`docs/standards/go.md`](docs/standards/go.md) | Canonical Go rules |
+| [`docs/standards/cli.md`](docs/standards/cli.md) | Package layering and CLI help |
+| [`docs/standards/change-acceptance.md`](docs/standards/change-acceptance.md) | Merge gate and regression IDs |
+| [`docs/standards/project.md`](docs/standards/project.md) | Project scope, commits, secrets tests, plan archive |

@@ -33,14 +33,13 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	_ = os.Setenv("AIT_KEYRING_BACKEND", "file")
 	os.Exit(m.Run())
 }
 
 func testAIEnv(t *testing.T) {
 	t.Helper()
 	t.Setenv("AIT_ALLOW_CUSTOM_AI_URL", "1")
-	t.Setenv("AIT_KEYRING_DIR", t.TempDir())
+	t.Setenv("AIT_HOME", t.TempDir())
 }
 
 func openAISuccessBody(reply string) string {
@@ -136,6 +135,45 @@ func TestFailover_Default503ThenMinimaxM2(t *testing.T) {
 	}
 	if deep.calls.Load() != 1 || mini.calls.Load() != 1 {
 		t.Fatalf("calls deep=%d mini=%d", deep.calls.Load(), mini.calls.Load())
+	}
+}
+
+func TestNewClient_DefaultMissingKeyUsesOtherCloud(t *testing.T) {
+	testAIEnv(t)
+	deep := newMockOpenAIServer(t, 200, "from-deep")
+	mini := newMockOpenAIServer(t, 200, "never")
+
+	if err := creds.SetProviderAPIKey(config.ProviderDeepseek, "k"); err != nil {
+		t.Fatal(err)
+	}
+
+	cfg := testCfgDefaultDeepseek()
+	cfg.AI.Default = config.ProviderMinimax
+	cfg.AI.Providers[config.ProviderDeepseek] = config.ProviderConfig{
+		APIStyle: config.APIStyleOpenAI,
+		BaseURL:  deep.srv.URL + "/v1",
+		Model:    "deepseek-chat",
+	}
+	cfg.AI.Providers[config.ProviderMinimax] = config.ProviderConfig{
+		APIStyle: config.APIStyleOpenAI,
+		BaseURL:  mini.srv.URL + "/v1",
+		Model:    "MiniMax-M2.5",
+	}
+
+	client, err := NewClient(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reply, err := client.Assist(context.Background(), "hi", "", "")
+	if err != nil || reply != "from-deep" {
+		t.Fatalf("reply=%q err=%v", reply, err)
+	}
+	if deep.calls.Load() != 1 || mini.calls.Load() != 0 {
+		t.Fatalf("calls deep=%d mini=%d", deep.calls.Load(), mini.calls.Load())
+	}
+	line := client.StatusLine()
+	if !strings.Contains(line, "AI provider: deepseek") {
+		t.Fatalf("status=%q", line)
 	}
 }
 

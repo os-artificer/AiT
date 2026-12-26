@@ -19,8 +19,9 @@ package runner
 import (
 	"context"
 	"os/exec"
-	"runtime"
 	"strings"
+
+	"github.com/os-artificer/AiT/internal/pkg/osport"
 )
 
 // MaxOutputBytes caps the captured output passed back to the model to avoid
@@ -54,7 +55,7 @@ func (localCaptureRunner) RunCapture(ctx context.Context, cmd string) (string, e
 	}
 
 	var c *exec.Cmd
-	if runtime.GOOS == "windows" {
+	if osport.ActiveLeaf().IsWindowsShell() {
 		c = exec.CommandContext(ctx, "cmd", "/c", cmd)
 	} else {
 		c = exec.CommandContext(ctx, "sh", "-c", cmd)

@@ -20,12 +20,10 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
-)
 
-const errOpenSSHWindows = "OpenSSH client not found: enable \"OpenSSH Client\" " +
-	"in Settings → Apps → Optional features, or run: winget install Microsoft.OpenSSH.Client"
+	"github.com/os-artificer/AiT/internal/pkg/osport"
+)
 
 // OpenSSHPath locates the OpenSSH ssh client on PATH, with a Windows System32 fallback.
 // Returns the executable path, or an OS-specific install-hint error when ssh is missing.
@@ -34,7 +32,7 @@ func OpenSSHPath() (string, error) {
 		return p, nil
 	}
 
-	if runtime.GOOS == "windows" {
+	if osport.ActiveLeaf().DataRootKind() == "windows" {
 		sysRoot := os.Getenv("SystemRoot")
 		if sysRoot == "" {
 			sysRoot = `C:\Windows`
@@ -49,14 +47,7 @@ func OpenSSHPath() (string, error) {
 }
 
 func openSSHNotFoundError() error {
-	switch runtime.GOOS {
-	case "windows":
-		return fmt.Errorf("%s", errOpenSSHWindows)
-	case "darwin":
-		return fmt.Errorf("OpenSSH client not found: install Xcode command line tools or ensure `ssh` is on PATH (try: which ssh)")
-	default:
-		return fmt.Errorf("OpenSSH client not found: install openssh-client (e.g. apt install openssh-client)")
-	}
+	return fmt.Errorf("%s", osport.ActiveLeaf().OpenSSHMissingHint())
 }
 
 // SSHConfigDir returns the user's OpenSSH configuration directory (typically ~/.ssh).
@@ -89,7 +80,7 @@ func ExpandSSHPath(p string) string {
 		}
 	}
 
-	if runtime.GOOS == "windows" {
+	if osport.ActiveLeaf().DataRootKind() == "windows" {
 		p = expandWindowsEnv(p)
 	}
 	return filepath.Clean(p)

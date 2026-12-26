@@ -19,7 +19,10 @@ package proto
 
 import (
 	"github.com/os-artificer/AiT/internal/host/shared"
+	"github.com/os-artificer/AiT/internal/pkg/errhint"
 	pkghelpdoc "github.com/os-artificer/AiT/internal/pkg/helpdoc"
+	"github.com/os-artificer/AiT/internal/pkg/hoststats"
+	"github.com/os-artificer/AiT/internal/pkg/toolname"
 
 	"github.com/spf13/cobra"
 )
@@ -39,6 +42,12 @@ func New() *cobra.Command {
 		RunE: func(c *cobra.Command, args []string) error {
 			if pkghelpdoc.HasHelpArg(args) {
 				return WriteHelp(c.OutOrStdout())
+			}
+			if err := hoststats.CheckProtoSupported(); err != nil {
+				return errhint.WithTry(hoststats.ErrHostMetricsUnsupported,
+					"Protocol counters are not supported on this OS.",
+					toolname.HostCLI("sources"),
+				)
 			}
 			return shared.RunSection(c.Context(), c.OutOrStdout(), Name, f)
 		},

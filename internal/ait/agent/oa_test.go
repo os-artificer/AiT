@@ -39,10 +39,6 @@ import (
 
 func TestMain(m *testing.M) {
 	_ = os.Setenv("AIT_AI_EXPERIMENTAL", "1")
-	// Never touch the macOS login keychain during go test (avoids interactive prompts).
-	_ = os.Setenv("AIT_KEYRING_BACKEND", "file")
-	_ = os.Setenv("AIT_KEYRING_DIR", os.TempDir())
-	_ = os.Setenv("AIT_KEYRING_FILE_PASSWORD", "ait-test")
 	os.Exit(m.Run())
 }
 

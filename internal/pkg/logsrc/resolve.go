@@ -18,6 +18,7 @@ package logsrc
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -55,7 +56,11 @@ func (r *Resolver) OpenResolved(ctx context.Context, q Query) (Source, Cursor, e
 	if name == "" {
 		name = DefaultSourceName()
 	}
-	layers, ok := Chains()[name]
+	chains, err := Chains()
+	if err != nil {
+		return nil, nil, wrapLogsBackendErr(err)
+	}
+	layers, ok := chains[name]
 	if !ok {
 		return nil, nil, errhint.WithTry(
 			ErrUnknownSource,
@@ -117,15 +122,41 @@ func (r *Resolver) chainError(tried []string, firstPerm error) error {
 
 // Probe returns one capability row per chain layer, ordered by source name and
 // then chain order, marking the layer that q.Backend would select.
-func (r *Resolver) Probe(q Query) []Capability {
+//
+// Returns ErrBackendNotBound or ErrLogsUnsupported when chains are unavailable.
+func (r *Resolver) Probe(q Query) ([]Capability, error) {
 	if q.Backend == "" {
 		q.Backend = BackendAuto
 	}
-	chains := Chains()
+	chains, err := Chains()
+	if err != nil {
+		return nil, wrapLogsBackendErr(err)
+	}
+	names, err := ChainNames()
+	if err != nil {
+		return nil, wrapLogsBackendErr(err)
+	}
 	var caps []Capability
-
-	for _, name := range ChainNames() {
+	for _, name := range names {
 		caps = append(caps, probeChainCapabilities(r, chains[name], name, q.Backend)...)
 	}
-	return caps
+	return caps, nil
+}
+
+// wrapLogsBackendErr attaches CLI Try hints for unbound/unsupported logs.
+func wrapLogsBackendErr(err error) error {
+	if errors.Is(err, ErrLogsUnsupported) {
+		return errhint.WithTry(err,
+			"System log sources are not available on this OS.",
+			toolname.AITLog+" --help",
+			toolname.AITLog+" sources",
+		)
+	}
+	if errors.Is(err, ErrBackendNotBound) {
+		return errhint.WithTry(err,
+			"Log backends are not initialized.",
+			toolname.AITLog+" --help",
+		)
+	}
+	return err
 }

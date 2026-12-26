@@ -16,20 +16,27 @@
 
 package hoststats
 
-import "runtime"
-
 // ListSources returns collector capability descriptions for this platform.
 func ListSources() []SourceDesc {
+	protoStatus := SourceStatusAvailable
+	if CheckProtoSupported() != nil {
+		protoStatus = SourceStatusUnavailable
+	}
 	return []SourceDesc{
-		{ID: IDCPU, Name: "CPU usage", Status: "available", Notes: "aggregate percent via gopsutil"},
-		{ID: IDMem, Name: "Memory usage", Status: "available", Notes: "virtual memory used/total"},
-		{ID: IDDisk, Name: "Disk usage and IO", Status: "available", Notes: "default mount + IO byte rates"},
-		{ID: IDNet, Name: "Network traffic", Status: "available", Notes: "aggregate iface rates, errs, drops; `net --conn` lists sockets"},
-		{ID: IDProto, Name: "Protocol stats", Status: "available", Notes: protoNotes()},
+		{ID: IDCPU, Name: "CPU usage", Status: SourceStatusAvailable, Notes: "aggregate percent via gopsutil"},
+		{ID: IDMem, Name: "Memory usage", Status: SourceStatusAvailable, Notes: "virtual memory used/total"},
+		{ID: IDDisk, Name: "Disk usage and IO", Status: SourceStatusAvailable, Notes: "default mount + IO byte rates"},
+		{
+			ID:     IDNet,
+			Name:   "Network traffic",
+			Status: SourceStatusAvailable,
+			Notes:  "aggregate iface rates, errs, drops; `net --conn` lists sockets; AGE/CREATED Linux-only",
+		},
+		{ID: IDProto, Name: "Protocol stats", Status: protoStatus, Notes: protoNotes()},
 		{
 			ID:     IDProc,
 			Name:   "Process list",
-			Status: "available",
+			Status: SourceStatusAvailable,
 			Notes:  procNotes(),
 		},
 	}
@@ -37,23 +44,17 @@ func ListSources() []SourceDesc {
 
 func procNotes() string {
 	base := "top processes by CPU/MEM/DISK + PEER listen/remote; default limit 10"
-	switch runtime.GOOS {
-	case "linux", "darwin", "windows":
-		return base + "; TCP peer summary best-effort"
-	default:
-		return base + "; limited support on " + runtime.GOOS
+	m, err := activeHostMetrics()
+	if err != nil {
+		return base + "; limited support on this OS"
 	}
+	return m.SupportNotes(base)
 }
 
 func protoNotes() string {
-	switch runtime.GOOS {
-	case "linux":
-		return "TCP/UDP/ICMP via /proc; ARP table + lookup rates (best-effort)"
-	case "darwin":
-		return "TCP/UDP/ICMP via netstat -s; TCP estab via netstat -an; ARP via arp -an (no lookup rate)"
-	case "windows":
-		return "TCP/UDP/ICMP via iphlpapi (IPv4+IPv6); ARP via GetIpNetTable (no lookup rate)"
-	default:
-		return "protocol counters unavailable on " + runtime.GOOS
+	m, err := activeHostMetrics()
+	if err != nil {
+		return "protocol counters unavailable on this OS"
 	}
+	return m.ProtoNotes()
 }

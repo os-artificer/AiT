@@ -19,10 +19,12 @@ package main
 import (
 	"os"
 
+	"github.com/os-artificer/AiT/internal/pkg/appinit"
 	"github.com/os-artificer/AiT/internal/pkg/keepalive"
 )
 
 func main() {
+	appinit.MustInit()
 	if err := keepalive.Run(os.Args[1:]); err != nil {
 		os.Exit(1)
 	}

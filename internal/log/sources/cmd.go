@@ -63,7 +63,10 @@ func runSources(w io.Writer, jsonOut bool, backend string) error {
 		q.Backend = logsrc.BackendAuto
 	}
 	r := logsrc.DefaultResolver()
-	caps := r.Probe(q)
+	caps, err := r.Probe(q)
+	if err != nil {
+		return err
+	}
 	if jsonOut {
 		enc := json.NewEncoder(w)
 		enc.SetIndent("", "  ")
@@ -94,7 +97,7 @@ func runSources(w io.Writer, jsonOut bool, backend string) error {
 		}
 		b.WriteByte('\n')
 	}
-	_, err := io.WriteString(w, b.String())
+	_, err = io.WriteString(w, b.String())
 	return err
 }
 

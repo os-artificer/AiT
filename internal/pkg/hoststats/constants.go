@@ -72,6 +72,12 @@ const (
 	IDProc  = "proc"
 )
 
+// SourceDesc.Status values for `aithost sources`.
+const (
+	SourceStatusAvailable   = "available"
+	SourceStatusUnavailable = "unavailable"
+)
+
 // Sort key names accepted by ProcessQuery / CLI --sort.
 const (
 	SortCPU  = IDCPU

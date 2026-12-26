@@ -33,7 +33,7 @@ import (
 )
 
 // Load reconnects to a saved session by id or alias, optionally enabling tmux and supplying a password override.
-// ctx cancels dial and the interactive session. password, when non-empty, is cached in the keyring after a successful dial.
+// ctx cancels dial and the interactive session. password, when non-empty, is cached locally after a successful dial.
 // Returns store.ErrSessionNotFound, resolve/dial errors, tmux.Ensure errors, or errors from the interactive loop.
 func (m *Manager) Load(ctx context.Context, idOrAlias string, useTmux bool, password string) error {
 	sess, err := m.Store.GetSession(idOrAlias)
@@ -62,7 +62,7 @@ func (m *Manager) Load(ctx context.Context, idOrAlias string, useTmux bool, pass
 	}
 
 	// Only cache freshly-entered passwords (CLI flag override OR interactive
-	// prompt) after a successful dial. Reusing a keyring-cached password
+	// prompt) after a successful dial. Reusing a locally cached password
 	// must not rewrite the same value. TTL is refreshed only when the user
 	// supplied a new password so periodic load/switch cannot extend auth forever.
 	if password != "" || prompted {
@@ -100,7 +100,7 @@ func (m *Manager) Load(ctx context.Context, idOrAlias string, useTmux bool, pass
 }
 
 // SSHOptionsForSession builds sshclient.Options for a saved session (e.g. aissh get, aissh put).
-// idOrAlias is resolved via the store; passwordOverride bypasses the keyring when non-empty.
+// idOrAlias is resolved via the store; passwordOverride bypasses the local unlock cache when non-empty.
 // Returns sshclient.Options and store lookup or password-resolution errors.
 func (m *Manager) SSHOptionsForSession(idOrAlias, passwordOverride string) (sshclient.Options, error) {
 	sess, err := m.Store.GetSession(idOrAlias)
@@ -118,7 +118,7 @@ func (m *Manager) SSHOptionsForSession(idOrAlias, passwordOverride string) (sshc
 
 // resolvePassword returns the password to use for the next dial and whether it
 // came from a user-provided override (so the caller can decide when to persist
-// it). It does NOT write to the keyring; callers must do that only after a
+// it). It does NOT write the unlock cache; callers must do that only after a
 // successful dial.
 func (m *Manager) resolvePassword(sess *store.Session, override string) (string, bool, error) {
 	if override != "" {

@@ -276,32 +276,7 @@ func TestResolver_BuiltinNoLookPath(t *testing.T) {
 	}
 }
 
-func TestParseEventXML_ProcessID(t *testing.T) {
-	data := []byte(`<Event>
-  <System>
-    <Provider Name="Application Error"/>
-    <EventID>1000</EventID>
-    <Level>2</Level>
-    <TimeCreated SystemTime="2026-08-16T09:00:00.0000000Z"/>
-    <Computer>winhost</Computer>
-    <Execution ProcessID="4242" ThreadID="8"/>
-  </System>
-  <EventData>
-    <Data Name="ProcessName">C:\Windows\System32\svchost.exe</Data>
-  </EventData>
-  <RenderingInfo><Message>fault</Message></RenderingInfo>
-</Event>`)
-	rec, err := logsrc.ParseEventXML(data)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if rec.PID != 4242 {
-		t.Fatalf("pid=%d", rec.PID)
-	}
-	if rec.Process != "svchost.exe" {
-		t.Fatalf("process=%q", rec.Process)
-	}
-	if rec.Unit != "Application Error" {
-		t.Fatalf("unit=%q", rec.Unit)
-	}
+// AH60 retired (Windows Event Log / EvtAPI removed with PAL OS contraction).
+func TestParseEventXML_ProcessID_Retired(t *testing.T) {
+	t.Skip("AH60 retired: Windows EvtAPI/wevtutil chain removed")
 }

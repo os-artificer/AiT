@@ -28,7 +28,7 @@ import (
 
 // NewSet builds `config set <key> <value>` for the given scope.
 // writeHelp is bound via pkghelpdoc.Bind for --help.
-// RunE errors: RejectKey; keyring SetProviderAPIKey; Load/SetKey/Save failures.
+// RunE errors: RejectKey; config API key Save; Load/SetKey/Save failures.
 func NewSet(o Options, writeHelp func(io.Writer) error) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:           "set <key> <value>",
@@ -46,7 +46,7 @@ func NewSet(o Options, writeHelp func(io.Writer) error) *cobra.Command {
 
 // NewGet builds `config get <key>` for the given scope.
 // writeHelp is bound via pkghelpdoc.Bind for --help.
-// RunE errors: RejectKey; keyring GetProviderAPIKey; Load/GetKey failures.
+// RunE errors: RejectKey; config GetKey for API keys; Load/GetKey failures.
 func NewGet(o Options, writeHelp func(io.Writer) error) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:           "get <key>",

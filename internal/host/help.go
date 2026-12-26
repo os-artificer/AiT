@@ -45,6 +45,7 @@ func WriteRootHelp(w io.Writer) error {
 		toolname.HostCLI(""),
 		toolname.HostCLI("top"),
 		toolname.HostCLI("snapshot"),
+		toolname.HostCLI("info"),
 		toolname.HostCLI("proc --limit 10"),
 		toolname.HostCLI("cpu --json"),
 		toolname.HostCLI("sources"),

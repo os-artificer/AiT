@@ -17,55 +17,55 @@
 package hoststats
 
 const (
-	protoNameTCP  = "tcp"
-	protoNameUDP  = "udp"
-	protoNameICMP = "icmp"
+	// ProtoNameICMP is the ICMP protocol label in OS counters.
+	ProtoNameICMP = "icmp"
 )
 
-// protoRaw holds absolute protocol counters used to derive per-second rates.
-type protoRaw struct {
-	tcpIn, tcpOut, tcpRetrans, tcpEstab, tcpOpens uint64
-	udpIn, udpOut, udpNoPort, udpInErr            uint64
-	icmpIn, icmpOut, icmpInErr, icmpOutErr        uint64
-	arpIn, arpOut, arpEnts, arpIncomp, arpLookups uint64
+// ProtoRaw holds absolute protocol counters used to derive per-second rates.
+type ProtoRaw struct {
+	TCPIn, TCPOut, TCPRetrans, TCPEstab, TCPOpens uint64
+	UDPIn, UDPOut, UDPNoPort, UDPInErr            uint64
+	ICMPIn, ICMPOut, ICMPInErr, ICMPOutErr        uint64
+	ARPIn, ARPOut, ARPEnts, ARPIncomp, ARPLookups uint64
 }
 
-func protoStatsFromRaw(cur, prev protoRaw, dt float64, havePrev bool) ProtoStats {
+func protoStatsFromRaw(cur, prev ProtoRaw, dt float64, havePrev bool) ProtoStats {
 	out := ProtoStats{
 		TCP: TCPStat{
-			Estab: cur.tcpEstab,
-			Opens: cur.tcpOpens,
+			Estab: cur.TCPEstab,
+			Opens: cur.TCPOpens,
 		},
 		UDP: UDPStat{
-			NoPort: cur.udpNoPort,
-			InErr:  cur.udpInErr,
+			NoPort: cur.UDPNoPort,
+			InErr:  cur.UDPInErr,
 		},
 		ARP: ARPStat{
-			Entries:    cur.arpEnts,
-			Incomplete: cur.arpIncomp,
+			Entries:    cur.ARPEnts,
+			Incomplete: cur.ARPIncomp,
 		},
 		ICMP: ICMPStat{
-			InErr:  cur.icmpInErr,
-			OutErr: cur.icmpOutErr,
+			InErr:  cur.ICMPInErr,
+			OutErr: cur.ICMPOutErr,
 		},
 	}
 	if !havePrev || dt <= 0 {
 		return out
 	}
-	out.TCP.InPerSec = float64(cur.tcpIn-prev.tcpIn) / dt
-	out.TCP.OutPerSec = float64(cur.tcpOut-prev.tcpOut) / dt
-	out.TCP.RetransPerSec = float64(cur.tcpRetrans-prev.tcpRetrans) / dt
-	out.UDP.InPerSec = float64(cur.udpIn-prev.udpIn) / dt
-	out.UDP.OutPerSec = float64(cur.udpOut-prev.udpOut) / dt
-	out.ICMP.InPerSec = float64(cur.icmpIn-prev.icmpIn) / dt
-	out.ICMP.OutPerSec = float64(cur.icmpOut-prev.icmpOut) / dt
-	out.ARP.InPerSec = float64(cur.arpIn-prev.arpIn) / dt
-	out.ARP.OutPerSec = float64(cur.arpOut-prev.arpOut) / dt
-	out.ARP.LookupsPerSec = float64(cur.arpLookups-prev.arpLookups) / dt
+	out.TCP.InPerSec = float64(cur.TCPIn-prev.TCPIn) / dt
+	out.TCP.OutPerSec = float64(cur.TCPOut-prev.TCPOut) / dt
+	out.TCP.RetransPerSec = float64(cur.TCPRetrans-prev.TCPRetrans) / dt
+	out.UDP.InPerSec = float64(cur.UDPIn-prev.UDPIn) / dt
+	out.UDP.OutPerSec = float64(cur.UDPOut-prev.UDPOut) / dt
+	out.ICMP.InPerSec = float64(cur.ICMPIn-prev.ICMPIn) / dt
+	out.ICMP.OutPerSec = float64(cur.ICMPOut-prev.ICMPOut) / dt
+	out.ARP.InPerSec = float64(cur.ARPIn-prev.ARPIn) / dt
+	out.ARP.OutPerSec = float64(cur.ARPOut-prev.ARPOut) / dt
+	out.ARP.LookupsPerSec = float64(cur.ARPLookups-prev.ARPLookups) / dt
 	return out
 }
 
-func protoMapGet(m map[string]int64, keys ...string) uint64 {
+// ProtoMapGet returns the first non-negative stats map value for keys.
+func ProtoMapGet(m map[string]int64, keys ...string) uint64 {
 	for _, k := range keys {
 		if v, ok := m[k]; ok && v >= 0 {
 			return uint64(v)

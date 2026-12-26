@@ -27,13 +27,13 @@ cmd/keep/main.go
 
 ## 控制面
 
-`Serve` 接受父 context，获取 `keepalive.lock`，监听 `GET /ping`，并打开管理端点（`keepalive.sock`，或由 AppRoot 哈希命名的 Windows 管道）。`reload` 与 `start` 使用该父 context。
+`Serve` 接受父 context，获取 `keepalive.lock`，监听 `GET /ping`，并打开管理端点（Unix：`keepalive.sock`）。Windows Supervisor Backend 缺席（命名管道已移除）。`reload` 与 `start` 使用该父 context。Supervisor/Limiter 实装在 `osport/os/{unix,linux}`，经 `appinit` 绑定门面（见 [osport.md](osport.md)）；`keepalive` 门面无 OS build tag。
 
 每个 unit 槽位有一代际。`reconcile` 在 `reflect.DeepEqual` 判定规格未变时，让正在运行的 unit 继续跑，让已停止的 unit 保持停止；停止已消失的运行中 unit；重启规格已变的 unit。`Watch` 协程仅在代际仍为当前时写状态。
 
 ## 限制
 
-采样汇总进程树（CPU、RSS、IO 字节）。Linux 在 `exec` 前把子进程加入临时 cgroup，并在 `runProcess` 返回时删除该目录。硬帽在 Linux 上是 `cpu.max`、`memory.max`、`io.max`；在 Windows 上是 Job Object CPU 速率与 job 内存。`memory.high` 不是硬帽。当 `cpu_percent / NumCPU` 超过整机 100% 时，Windows CPU 速率会被拒绝。
+采样汇总进程树（CPU、RSS、IO 字节）。Linux 在 `exec` 前把子进程加入临时 cgroup（`osport/os/linux.Limiter`），并在 `runProcess` 返回时删除该目录。硬帽在 Linux 上是 `cpu.max`、`memory.max`、`io.max`。Darwin 共用 `os/unix.Supervisor`、无 Limiter。Windows 领域 Backend 缺席。`memory.high` 不是硬帽。
 
 `Decide` 不共用一把 sustain 时钟：
 

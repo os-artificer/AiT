@@ -19,8 +19,9 @@ package agentcore
 import (
 	"context"
 	"os/exec"
-	"runtime"
 	"strings"
+
+	"github.com/os-artificer/AiT/internal/pkg/osport"
 )
 
 type defaultLocalRunner struct{}
@@ -30,7 +31,7 @@ func (defaultLocalRunner) Run(ctx context.Context, cmd string) error {
 	if cmd == "" {
 		return nil
 	}
-	if runtime.GOOS == "windows" {
+	if osport.ActiveLeaf().IsWindowsShell() {
 		return exec.CommandContext(ctx, "cmd", "/c", cmd).Run()
 	}
 	return exec.CommandContext(ctx, "sh", "-c", cmd).Run()

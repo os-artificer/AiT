@@ -2,7 +2,7 @@
 
 > **名称：** 二进制 `aitlog`，插件命令 `log`（`ait log …`），Go 包名 `ailog`。
 
-在 Linux、macOS 与 Windows 上从命令行查看与搜索系统日志。
+在 Linux 与 macOS 上从命令行查看与搜索系统日志（Windows 本机日志链已收缩；见架构文档 osport 能力矩阵）。
 
 ## 构建
 
@@ -65,11 +65,10 @@ aitlog version
 | Linux | `auth` | `journalctl` | `/var/log/auth.log`、`/var/log/secure` |
 | macOS | `system` | `log show --style ndjson`，然后 syslog 风格的 `log show` | `/var/log/system.log` |
 | macOS | `install` | — | `/var/log/install.log` |
-| Windows | `system` / `application` / `security` | Win32 `EvtQuery` | `wevtutil`，再往后是尚未实现的 Stage B `.evtx` |
-| Windows | `setup` | — | `C:\Windows\Logs\…` |
-| 任意 | `-S path` | — | 内置文件读取器（轮转与 `.gz`） |
+| Windows | — | — | 本机 Logs Backend 缺席 → `ErrLogsUnsupported`（EvtAPI / wevtutil 链已移除；OS 链在 `osport`） |
+| 任意 | `-S path` | — | 内置文件读取器（轮转与 `.gz`）；不依赖 Logs Backend |
 
-`aitlog sources` 显示链路，并用 `*` 标出选中层。Windows 事件日志不支持 `-f`；文件源用 `-f --expr -S file`，或不用 follow 做历史 `--expr`。
+`aitlog sources` 显示链路，并用 `*` 标出选中层。缺席 OS 上 `sources` / 默认查询返回 `ErrLogsUnsupported` + Try。文件源仍可用 `-S path`。
 
 ## 示例
 

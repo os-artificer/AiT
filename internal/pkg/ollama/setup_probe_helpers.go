@@ -19,13 +19,13 @@ package ollama
 import (
 	"context"
 	"net/http"
-	"runtime"
 
+	"github.com/os-artificer/AiT/internal/pkg/osport"
 	"github.com/os-artificer/AiT/internal/pkg/platform"
 )
 
 func tryStartServeAndReach(ctx context.Context, client *http.Client, baseURL, modelsDir string) bool {
-	if runtime.GOOS != "linux" && runtime.GOOS != "darwin" {
+	if !osport.ActiveLeaf().DepsInstallSupported() {
 		return false
 	}
 	if _, err := platform.LookPath(binaryName); err != nil {

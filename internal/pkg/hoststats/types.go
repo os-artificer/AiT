@@ -200,6 +200,58 @@ type ProcessQuery struct {
 	All bool
 }
 
+// HostInfo is static host configuration for `aithost info`.
+type HostInfo struct {
+	Hostname         string     `json:"hostname,omitempty"`
+	User             string     `json:"user,omitempty"`
+	UID              string     `json:"uid,omitempty"`
+	UptimeSeconds    uint64     `json:"uptime_seconds,omitempty"`
+	OS               string     `json:"os,omitempty"`
+	Arch             string     `json:"arch,omitempty"`
+	Platform         string     `json:"platform,omitempty"`
+	PlatformVersion  string     `json:"platform_version,omitempty"`
+	Kernel           string     `json:"kernel,omitempty"`
+	CPUModel         string     `json:"cpu_model,omitempty"`
+	CPUVendor        string     `json:"cpu_vendor,omitempty"`
+	CPUCores         int        `json:"cpu_cores,omitempty"`
+	CPUPhysicalCores int        `json:"cpu_physical_cores,omitempty"`
+	CPUMHz           float64    `json:"cpu_mhz,omitempty"`
+	CPUCacheBytes    uint64     `json:"cpu_cache_bytes,omitempty"`
+	MemTotal         uint64     `json:"mem_total,omitempty"`
+	SwapTotal        uint64     `json:"swap_total,omitempty"`
+	Disks            []InfoDisk `json:"disks,omitempty"`
+	NICs             []InfoNIC  `json:"nics,omitempty"`
+	PrimaryNIC       string     `json:"primary_nic,omitempty"`
+}
+
+// InfoDisk is one filesystem mount in a host inventory.
+type InfoDisk struct {
+	Mount string `json:"mount"`
+	FS    string `json:"fs,omitempty"`
+	Size  uint64 `json:"size"`
+}
+
+// InfoNIC is one addressed network interface in a host inventory.
+type InfoNIC struct {
+	Name  string   `json:"name"`
+	Up    bool     `json:"up"`
+	Addrs []string `json:"addrs,omitempty"`
+}
+
+// InfoView selects how FormatHostInfo lays out a HostInfo.
+// Width is the terminal width in rune cells. Width < 1 or TTY false stacks the card and does not wrap.
+// All appends CPU, Memory, Disks, and Network. CPU, Mem, Disk, and Net append that section.
+// Section flags keep the summary card. JSON output ignores these flags.
+type InfoView struct {
+	Width int
+	TTY   bool
+	All   bool
+	CPU   bool
+	Mem   bool
+	Disk  bool
+	Net   bool
+}
+
 // SourceDesc describes a metrics collector for `aihost sources`.
 type SourceDesc struct {
 	ID     string `json:"id"`

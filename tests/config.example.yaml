@@ -32,5 +32,4 @@ features:
   zmodem_chain: false
 
 env:
-  keyring_password: ait-e2e-test
   lang: en_US.UTF-8

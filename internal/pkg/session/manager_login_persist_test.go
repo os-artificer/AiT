@@ -147,7 +147,7 @@ func TestPersistLoginSessionSetsMeta(t *testing.T) {
 
 	p, err := creds.GetSessionUnlock(list[0].ID)
 	if err != nil || p != "secret" {
-		t.Fatalf("keyring password: %q err=%v", p, err)
+		t.Fatalf("unlock password: %q err=%v", p, err)
 	}
 }
 
@@ -169,7 +169,7 @@ func TestPersistInteractiveLoginSetsMeta(t *testing.T) {
 
 	p, err := creds.GetSessionUnlock("sess-1")
 	if err != nil || p != "secret" {
-		t.Fatalf("keyring password: %q err=%v", p, err)
+		t.Fatalf("unlock password: %q err=%v", p, err)
 	}
 }
 

@@ -36,14 +36,19 @@ var nativeProbeTools = map[string]string{
 
 // ChainNames returns the chain source names in stable alphabetical order so
 // that `ailog sources` output does not depend on map iteration order.
-func ChainNames() []string {
-	chains := Chains()
+//
+// Returns the same errors as Chains.
+func ChainNames() ([]string, error) {
+	chains, err := Chains()
+	if err != nil {
+		return nil, err
+	}
 	names := make([]string, 0, len(chains))
 	for name := range chains {
 		names = append(names, name)
 	}
 	sort.Strings(names)
-	return names
+	return names, nil
 }
 
 // openLayer builds the layer's Source and opens a cursor for q.
