@@ -11,6 +11,7 @@
 - [`aithost`](cmd/host) — 主机 CPU / 内存 / 磁盘 / 网络 / 进程监视。说明见 [aihost](docs/guide/aihost.md)（插件 `host`）。
 - [`aitkeep`](cmd/keep) — 进程监管（插件命令 `keep`；`GET /ping` 返回 `pong`）。说明见 [aitkeep](docs/guide/aitkeep.md)。
 - [`aitweb`](cmd/web) — 本机在线工具（插件命令 `web`；只监听回环 HTTP）。说明见 [aitweb](docs/guide/aitweb.md)。
+- [`aitcoder`](cmd/coder) — 本机编码与格式化（插件命令 `coder`；Base64、JSON、YAML）。说明见 [aitcoder](docs/guide/aitcoder.md)。
 
 ## 能力概览
 
@@ -66,7 +67,7 @@ ait --help
 
 请确认 `$(go env GOPATH)/bin` 已加入 PATH。
 
-### 安装官方插件（`ssh`、`log`、`img`、`host`、`keep`、`web`）
+### 安装官方插件（`ssh`、`log`、`img`、`host`、`keep`、`web`、`coder`）
 
 有可用的 [GitHub Release](https://github.com/os-artificer/AiT/releases) 后，用裸 `ait` 或 `ait shell` 打开工具箱 REPL（Agent Loop 用 `ait agent`；未配置 AI 只影响该路径）：
 
@@ -94,7 +95,7 @@ make build
 ./bin/ait --help
 ```
 
-本地开发时，`make build` 还会产出 `bin/aitssh`、`bin/aitimg`、`bin/aitlog`、`bin/aithost`、`bin/aitkeep`、`bin/aitweb`。若要在没有 Release 的情况下把插件装进 `bin/`，运行 `make install`。有 Release 之后，先运行 `ait shell`，再在 `ait>` 提示符下执行 `install`。见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+本地开发时，`make build` 还会产出 `bin/aitssh`、`bin/aitimg`、`bin/aitlog`、`bin/aithost`、`bin/aitkeep`、`bin/aitweb`、`bin/aitcoder`。若要在没有 Release 的情况下把插件装进 `bin/`，运行 `make install`。有 Release 之后，先运行 `ait shell`，再在 `ait>` 提示符下执行 `install`。见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 文档
 
@@ -115,6 +116,8 @@ make build
 | aitkeep 使用说明 | [docs/guide/aitkeep.md](docs/guide/aitkeep.md) |
 | aitweb 实现 | [docs/architecture/aitweb.md](docs/architecture/aitweb.md) |
 | aitweb 使用说明 | [docs/guide/aitweb.md](docs/guide/aitweb.md) |
+| aitcoder 实现 | [docs/architecture/aitcoder.md](docs/architecture/aitcoder.md) |
+| aitcoder 使用说明 | [docs/guide/aitcoder.md](docs/guide/aitcoder.md) |
 | Python E2E 测试 | [tests/README.md](tests/README.md) |
 | 仓库内 SSH/HTTP mock | [docs/architecture/testenv-mock.md](docs/architecture/testenv-mock.md) |
 | 贡献指南 | [CONTRIBUTING.md](CONTRIBUTING.md) |

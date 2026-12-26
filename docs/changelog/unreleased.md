@@ -19,6 +19,14 @@
 
 - 【Removed】移除官方插件 `aitvid`（`vid`）及 `internal/vid`、`internal/pkg/vidsearch`。
 
+## aitcoder
+
+- 【Added】`aitcoder` 提供 `base64 encode` / `decode`、`json format`（含 `--minify`）和 `yaml format`。有参数时用参数，否则在非终端 stdin 上读入；`base64 decode` 按原始字节输出。未知子命令返回带 `Try:` 的错误。
+- 【Changed】`aitcoder json --help` 与 `json format --help` 的 Examples 同时给出命令行参数、管道和文件重定向。
+- 【Changed】`aitcoder` 的未知旗标和多余参数不再标成未知命令；嵌套错误的 Try 指向当前命令。yaml / base64 帮助补上参数和管道示例。`yaml format` 拒绝多余文档。
+- 【Changed】`yaml format` 接受 `null` 与 `~`。叶子命令把以 `-` 开头的文本当作位置参数。根帮助补上 json / base64 的文件重定向示例。`version` 后的多余参数按参数错误提示。
+- 【Fixed】叶子命令拒绝未知的 `--` 旗标。`--` 之后的字面量 `--` 可作为输入。`json format --minify=true` 输出紧凑 JSON。`version` 后的多余参数首行改为 `too many arguments`。
+
 ## aitweb
 
 - 【Added】`aitweb serve` 在回环地址提供 Web 页面和 JSON API，作为 AiT 命令的交互入口。

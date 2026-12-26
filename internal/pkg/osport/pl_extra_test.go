@@ -116,7 +116,7 @@ func TestAppinit_MainsCallMustInit(t *testing.T) {
 	root := moduleRoot(t)
 	mains := []string{
 		"cmd/ait/main.go", "cmd/ssh/main.go", "cmd/img/main.go", "cmd/log/main.go",
-		"cmd/host/main.go", "cmd/keep/main.go", "cmd/web/main.go",
+		"cmd/host/main.go", "cmd/keep/main.go", "cmd/web/main.go", "cmd/coder/main.go",
 	}
 	for _, rel := range mains {
 		data, err := os.ReadFile(filepath.Join(root, rel))

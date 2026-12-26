@@ -25,7 +25,7 @@ cmd/web/main.go
 
 插件命令名是 `web`（`toolname.Web`）。二进制名是 `aitweb`（`toolname.AITWeb`）。官方发现使用内嵌 manifest：`internal/pkg/aitplugin/manifests/aitweb/plugin.json`。
 
-`internal/web` 及其子包可以导入 `internal/pkg/*`，不得导入 `internal/ssh`、`internal/img`、`internal/log`、`internal/host`、`internal/ait`。外部 AiT 命令一律经插件发现执行。共享常量在叶子包 `internal/web/webconst`，避免 `server` / `serve` 反向导入 `aiweb`。
+`internal/web` 及其子包可以导入 `internal/pkg/*`，不得导入 `internal/ssh`、`internal/img`、`internal/log`、`internal/host`、`internal/ait`、`internal/coder`。外部 AiT 命令一律经插件发现执行。共享常量在叶子包 `internal/web/webconst`，避免 `server` / `serve` 反向导入 `aiweb`。
 
 ## 路由
 

@@ -15,7 +15,7 @@ For CLI commands, `--help` text must match the shared help layout: shared helper
 ## Development setup
 
 ```bash
-make build       # build to bin/ait, bin/aitssh, bin/aitimg, bin/aitlog, bin/aithost, bin/aitkeep, bin/aitweb
+make build       # build to bin/ait, bin/aitssh, bin/aitimg, bin/aitlog, bin/aithost, bin/aitkeep, bin/aitweb, bin/aitcoder
 make test        # go test ./...
 make vet         # go vet ./...
 make fmt         # go fmt ./...
@@ -58,7 +58,7 @@ AiT is a Go CLI; directories follow [golang-standards/project-layout](https://gi
 | Path | Purpose |
 |------|---------|
 | [`cmd/ssh`](cmd/ssh) | SSH tool entry (`aitssh`); **only** a minimal `main` |
-| [`cmd/host`](cmd/host) / [`cmd/img`](cmd/img) / [`cmd/log`](cmd/log) / [`cmd/keep`](cmd/keep) / [`cmd/web`](cmd/web) | Other plugin binaries (`aithost`, `aitimg`, `aitlog`, `aitkeep`, `aitweb`) |
+| [`cmd/host`](cmd/host) / [`cmd/img`](cmd/img) / [`cmd/log`](cmd/log) / [`cmd/keep`](cmd/keep) / [`cmd/web`](cmd/web) / [`cmd/coder`](cmd/coder) | Other plugin binaries (`aithost`, `aitimg`, `aitlog`, `aitkeep`, `aitweb`, `aitcoder`) |
 | [`internal/ssh`](internal/ssh) | Application entry (Go package `aissh`: `Run`, Cobra root); **one package per registered subcommand** (`get`, `shell`, …) plus **`internal/ssh/connect`** (SSH connect default route, not registered) with name, flags, parse, help, run in the same package |
 | [`internal/pkg/*`](internal/pkg) | Shared libraries (`store`, `session`, `ssh`, …); **must not** import `internal/ssh` |
 | [`pkg/`](pkg/) | Libraries for **external** modules; generic / non–AiT-business only |

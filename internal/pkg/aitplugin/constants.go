@@ -53,20 +53,22 @@ var BuiltinBinaryNames = []struct {
 	{Binary: toolname.AITHost, Name: NameHost},
 	{Binary: toolname.AITKeep, Name: NameKeep},
 	{Binary: toolname.AITWeb, Name: NameWeb},
+	{Binary: toolname.AITCoder, Name: NameCoder},
 }
 
 // LegacyPluginNames maps retired command/binary tokens to current plugin command names.
 var LegacyPluginNames = map[string]string{
-	"aissh":          NameSSH,
-	"ailog":          NameLog,
-	"aiimg":          NameImg,
-	"aihost":         NameHost,
-	toolname.AITSSH:  NameSSH,
-	toolname.AITLog:  NameLog,
-	toolname.AITImg:  NameImg,
-	toolname.AITHost: NameHost,
-	toolname.AITKeep: NameKeep,
-	toolname.AITWeb:  NameWeb,
+	"aissh":           NameSSH,
+	"ailog":           NameLog,
+	"aiimg":           NameImg,
+	"aihost":          NameHost,
+	toolname.AITSSH:   NameSSH,
+	toolname.AITLog:   NameLog,
+	toolname.AITImg:   NameImg,
+	toolname.AITHost:  NameHost,
+	toolname.AITKeep:  NameKeep,
+	toolname.AITWeb:   NameWeb,
+	toolname.AITCoder: NameCoder,
 }
 
 const (
@@ -105,6 +107,8 @@ const (
 	NameKeep = toolname.Keep
 	// NameWeb is the ait plugin command name for the aitweb binary.
 	NameWeb = toolname.Web
+	// NameCoder is the ait plugin command name for the aitcoder binary.
+	NameCoder = toolname.Coder
 
 	pluginJSONName  = "plugin.json"
 	pluginsDirName  = "plugins"

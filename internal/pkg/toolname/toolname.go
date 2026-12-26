@@ -33,6 +33,8 @@ const (
 	Keep = "keep"
 	// Web is the ait online-tools plugin command name.
 	Web = "web"
+	// Coder is the ait encoding plugin command name.
+	Coder = "coder"
 
 	// Agent is the ait agent admin subcommand (ait agent …).
 	Agent = "agent"
@@ -49,6 +51,8 @@ const (
 	AITKeep = "aitkeep"
 	// AITWeb is the shipped online-tools binary basename.
 	AITWeb = "aitweb"
+	// AITCoder is the shipped encoding binary basename.
+	AITCoder = "aitcoder"
 
 	// MetaPrefix is the in-session SSH meta opener without a trailing space (!ait).
 	MetaPrefix = "!ait"
@@ -114,6 +118,11 @@ func KeepCLI(subcmd string) string {
 // WebCLI returns the user-visible online-tools prefix: "aitweb" or "web" when dispatched via ait, plus optional subcmd.
 func WebCLI(subcmd string) string {
 	return PluginCLI(AITWeb, Web, subcmd)
+}
+
+// CoderCLI returns the user-visible encoding prefix: "aitcoder" or "coder" when dispatched via ait, plus optional subcmd.
+func CoderCLI(subcmd string) string {
+	return PluginCLI(AITCoder, Coder, subcmd)
 }
 
 // MetaLine returns the in-session SSH meta prefix "!ait" or "!ait <rest>" when rest is non-empty.

@@ -31,6 +31,7 @@ func TestWeb_NoProductAppImports(t *testing.T) {
 		`"github.com/os-artificer/AiT/internal/log"`,
 		`"github.com/os-artificer/AiT/internal/host"`,
 		`"github.com/os-artificer/AiT/internal/ait"`,
+		`"github.com/os-artificer/AiT/internal/coder"`,
 	}
 	err := filepath.Walk(filepath.Join(root, "internal/web"), func(path string, info os.FileInfo, err error) error {
 		if err != nil || info.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {

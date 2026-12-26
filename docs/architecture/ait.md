@@ -16,7 +16,7 @@ cmd/ait → internal/ait（包名 ait：Run、Execute、help）
          → internal/pkg/pluginbin  （ExecPath 与 Runner）
 ```
 
-- `internal/ait` 及其子包不得为了执行而直接导入 `internal/ssh` / `ailog` / `aiimg` / `aihost`（只经 `dispatch` / `tooldispatch` 执行）。
+- `internal/ait` 及其子包不得为了执行而直接导入 `internal/ssh` / `ailog` / `aiimg` / `aihost` / `internal/coder`（只经 `dispatch` / `tooldispatch` 执行）。
 - `aitplugin` / `pluginbin` 不得导入 `internal/ait`。
 - `agentcore` 不得导入产品包。
 
@@ -38,7 +38,7 @@ cmd/ait → internal/ait（包名 ait：Run、Execute、help）
 | `shell`（无后续参数） | 工具箱 REPL（`shell.RunREPL`） |
 | `shell -h` / `shell --help` | `WriteShellHelp` |
 | `shell` 带其他参数 | `unknown ait shell command`，提示使用 `ait shell` |
-| `ssh`、`log`、`img`、`host`、`keep`、`web` 等 | 可解析时 `dispatch.RunPlugin`（遗留别名经 `ResolvePluginName` / `LegacyPluginNames`） |
+| `ssh`、`log`、`img`、`host`、`keep`、`web`、`coder` 等 | 可解析时 `dispatch.RunPlugin`（遗留别名经 `ResolvePluginName` / `LegacyPluginNames`） |
 | 其他首词 | 未知命令 + `Try: ait agent`（含自由文本与单独 `--plain`） |
 
 ## 关键类型

@@ -18,6 +18,7 @@
 | [aihost](guide/aihost.md) | 主机监视 |
 | [aitkeep](guide/aitkeep.md) | 进程监管 |
 | [aitweb](guide/aitweb.md) | 本机 Web 入口，调用 AiT 命令 |
+| [aitcoder](guide/aitcoder.md) | Base64、JSON、YAML 编码与格式化 |
 
 ## 变更记录
 
@@ -36,6 +37,7 @@
 | [aihost](architecture/aihost.md) | `aihost` 实现 |
 | [aitkeep](architecture/aitkeep.md) | `aitkeep` 实现 |
 | [aitweb](architecture/aitweb.md) | `aitweb` 实现 |
+| [aitcoder](architecture/aitcoder.md) | `aitcoder` 实现 |
 | [testenv-mock](architecture/testenv-mock.md) | 仓内回环 SSH/HTTP mock |
 
 ## 仓库规范

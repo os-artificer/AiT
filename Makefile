@@ -1,6 +1,6 @@
 .PHONY: all build build-cross install install-git-hooks release-archives test vet fmt clean test-cross test-e2e test-e2e-smoke test-e2e-mock dupl check-generate nestscan
 
-TOOLS     := aitssh aitimg aitlog aithost aitkeep aitweb ait
+TOOLS     := aitssh aitimg aitlog aithost aitkeep aitweb aitcoder ait
 BUILD_DIR := bin
 
 MODULE := github.com/os-artificer/AiT
@@ -15,7 +15,7 @@ CROSS_PLATFORMS := \
 	darwin/arm64 \
 	windows/amd64
 
-PLUGIN_TOOLS := aitssh aitimg aitlog aithost aitkeep aitweb
+PLUGIN_TOOLS := aitssh aitimg aitlog aithost aitkeep aitweb aitcoder
 
 tool_version = $(shell cat $(1) 2>/dev/null | tr -d ' \n')
 tool_ldflags = -X $(2).version=$(call tool_version,$(1)) -X $(2).gitCommit=$(GIT_COMMIT) -X $(2).buildDate=$(BUILD_DATE)
@@ -33,6 +33,7 @@ build:
 			aithost) verfile=internal/host/version/VERSION; ldpkg=$(MODULE)/internal/host/version; main=./cmd/host ;; \
 			aitkeep) verfile=internal/pkg/keepalive/VERSION; ldpkg=$(MODULE)/internal/pkg/keepalive; main=./cmd/keep ;; \
 			aitweb) verfile=internal/web/version/VERSION; ldpkg=$(MODULE)/internal/web/version; main=./cmd/web ;; \
+			aitcoder) verfile=internal/coder/version/VERSION; ldpkg=$(MODULE)/internal/coder/version; main=./cmd/coder ;; \
 			ait) verfile=internal/ait/version/VERSION; ldpkg=$(MODULE)/internal/ait/version; main=./cmd/ait ;; \
 			*) echo "unknown tool $$tool"; exit 1 ;; \
 		esac; \
@@ -61,6 +62,7 @@ build-cross:
 			aithost) verfile=internal/host/version/VERSION; ldpkg=$(MODULE)/internal/host/version; main=./cmd/host ;; \
 			aitkeep) verfile=internal/pkg/keepalive/VERSION; ldpkg=$(MODULE)/internal/pkg/keepalive; main=./cmd/keep ;; \
 			aitweb) verfile=internal/web/version/VERSION; ldpkg=$(MODULE)/internal/web/version; main=./cmd/web ;; \
+			aitcoder) verfile=internal/coder/version/VERSION; ldpkg=$(MODULE)/internal/coder/version; main=./cmd/coder ;; \
 			ait) verfile=internal/ait/version/VERSION; ldpkg=$(MODULE)/internal/ait/version; main=./cmd/ait ;; \
 			*) echo "unknown tool $$tool"; exit 1 ;; \
 		esac; \
@@ -97,6 +99,7 @@ endif
 				aithost) ldpkg=$(MODULE)/internal/host/version; main=./cmd/host ;; \
 				aitkeep) ldpkg=$(MODULE)/internal/pkg/keepalive; main=./cmd/keep ;; \
 				aitweb) ldpkg=$(MODULE)/internal/web/version; main=./cmd/web ;; \
+				aitcoder) ldpkg=$(MODULE)/internal/coder/version; main=./cmd/coder ;; \
 				ait) ldpkg=$(MODULE)/internal/ait/version; main=./cmd/ait ;; \
 				*) echo "unknown tool $$tool"; exit 1 ;; \
 			esac; \
@@ -129,6 +132,7 @@ install:
 			aithost) verfile=internal/host/version/VERSION; ldpkg=$(MODULE)/internal/host/version; main=./cmd/host ;; \
 			aitkeep) verfile=internal/pkg/keepalive/VERSION; ldpkg=$(MODULE)/internal/pkg/keepalive; main=./cmd/keep ;; \
 			aitweb) verfile=internal/web/version/VERSION; ldpkg=$(MODULE)/internal/web/version; main=./cmd/web ;; \
+			aitcoder) verfile=internal/coder/version/VERSION; ldpkg=$(MODULE)/internal/coder/version; main=./cmd/coder ;; \
 			ait) verfile=internal/ait/version/VERSION; ldpkg=$(MODULE)/internal/ait/version; main=./cmd/ait ;; \
 			*) echo "unknown tool $$tool"; exit 1 ;; \
 		esac; \

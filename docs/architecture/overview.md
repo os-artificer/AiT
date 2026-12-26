@@ -10,13 +10,14 @@ Go 命令行工具箱，模块路径 `github.com/os-artificer/AiT`。
 
 已发布工具（二进制 / 插件；文档里常用 aissh 等产品标题）：
 
-- `ait`：工具箱入口。无参 `ait` / `ait shell` 进工具箱 REPL；`ait agent` 进 Loop；顶层分发插件（`ait ssh`、`ait log`、`ait img`、`ait host`、`ait keep`、`ait web`）。
+- `ait`：工具箱入口。无参 `ait` / `ait shell` 进工具箱 REPL；`ait agent` 进 Loop；顶层分发插件（`ait ssh`、`ait log`、`ait img`、`ait host`、`ait keep`、`ait web`、`ait coder`）。
 - `aitssh`（`ssh`）：SSH 客户端，会话持久化、传输、shell / meta（无 AI 子树）；包名 `aissh`。
 - `aitimg`（`img`）：图像 EXIF / GPS / Nominatim 逆地理。
 - `aitlog`（`log`）：系统日志查看与搜索（Linux / macOS / Windows），优先系统工具，有内置回退。
 - `aithost`（`host`）：CPU / 内存 / 磁盘 / 网络 / 协议 / 进程监视（Bubble Tea）；`users` 会话与登录历史。
 - `aitkeep`（`keep`）：进程监管；`GET /ping`；CPU / 内存 / 磁盘限制。
 - `aitweb`（`web`）：本机 Web 入口；只监听回环 HTTP，调用已发现的 AiT 命令。
+- `aitcoder`（`coder`）：本机编码与格式化；Base64、JSON、YAML。
 
 共享库在 `internal/pkg/`。Agent Loop 内核：`agentcore`（引擎 `ai`；运维 `agentops` + `tooldispatch`；接线 `agentwire`；界面 `agentui`）。管理 CLI 与 connect：`internal/ait/agent`；路由：`internal/ait/router`。
 
@@ -41,6 +42,8 @@ Go 命令行工具箱，模块路径 `github.com/os-artificer/AiT`。
 | [aitkeep.md](aitkeep.md) | `aitkeep` 实现 |
 | [../guide/aitweb.md](../guide/aitweb.md) | `aitweb` CLI |
 | [aitweb.md](aitweb.md) | `aitweb` 实现 |
+| [../guide/aitcoder.md](../guide/aitcoder.md) | `aitcoder` CLI |
+| [aitcoder.md](aitcoder.md) | `aitcoder` 实现 |
 | [AGENTS.md](../../AGENTS.md) | 编码 Agent 导读 |
 | [CONTRIBUTING.md](../../CONTRIBUTING.md) | 贡献流程 |
 | [change-acceptance.md](../standards/change-acceptance.md) | 合并门禁与回归 |
@@ -60,8 +63,9 @@ Go 命令行工具箱，模块路径 `github.com/os-artificer/AiT`。
 | `aihost` | 已发布 | `bin/aithost` | `host` | `internal/host` | [../guide/aihost.md](../guide/aihost.md) | [aihost.md](aihost.md) |
 | `aitkeep` | 已发布 | `bin/aitkeep` | `keep` | `internal/pkg/keepalive` | [../guide/aitkeep.md](../guide/aitkeep.md) | [aitkeep.md](aitkeep.md) |
 | `aitweb` | 已发布 | `bin/aitweb` | `web` | `internal/web`（包 `aiweb`） | [../guide/aitweb.md](../guide/aitweb.md) | [aitweb.md](aitweb.md) |
+| `aitcoder` | 已发布 | `bin/aitcoder` | `coder` | `internal/coder`（包 `aicoder`） | [../guide/aitcoder.md](../guide/aitcoder.md) | [aitcoder.md](aitcoder.md) |
 
-薄 `cmd/<dir>/main.go` → `internal/<app>/`（aitkeep 在 `keepalive`）→ `internal/pkg/*`。Agent 管理在 `internal/ait/agent`。发布二进制：`ait`、`aitssh`、`aitimg`、`aitlog`、`aithost`、`aitkeep`、`aitweb`。`cmd/keep` 只调 `keepalive.Run`。`cmd/web` 只调 `aiweb.Run`。
+薄 `cmd/<dir>/main.go` → `internal/<app>/`（aitkeep 在 `keepalive`）→ `internal/pkg/*`。Agent 管理在 `internal/ait/agent`。发布二进制：`ait`、`aitssh`、`aitimg`、`aitlog`、`aithost`、`aitkeep`、`aitweb`、`aitcoder`。`cmd/keep` 只调 `keepalive.Run`。`cmd/web` 只调 `aiweb.Run`。`cmd/coder` 只调 `aicoder.Run`。
 
 ---
 
@@ -173,6 +177,8 @@ flowchart TB
 | [aitkeep.md](aitkeep.md) | `aitkeep` 布局 |
 | [../guide/aitweb.md](../guide/aitweb.md) | `aitweb` CLI |
 | [aitweb.md](aitweb.md) | `aitweb` 布局 |
+| [../guide/aitcoder.md](../guide/aitcoder.md) | `aitcoder` CLI |
+| [aitcoder.md](aitcoder.md) | `aitcoder` 布局 |
 | [AGENTS.md](../../AGENTS.md) | 编码 Agent 导读 |
 | [CONTRIBUTING.md](../../CONTRIBUTING.md) | 贡献流程 |
 | [change-acceptance.md](../standards/change-acceptance.md) | 验收清单 |

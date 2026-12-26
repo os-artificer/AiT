@@ -55,7 +55,7 @@ Agent 完成实现后须实际运行上述命令；失败须修复后再交付�
 | OA6 | 远程 Capture | `TestOpsAI_RemoteCapture` |
 | OA7 | `DynamicRemote.SetLocal` API；connect teardown 关 Client | `TestDynamicRemote_SetLocal`（agentcore）；connect Run 测例 |
 | OA8 | ops system prompt | `TestSystemPrompt_OpsDomain` |
-| OA9 | OfficialPluginNames 含 `ssh`、`log`、`img`、`host`、`keep`、`web` | `TestOfficialPluginNames_ManifestsAligned` |
+| OA9 | OfficialPluginNames 含 `ssh`、`log`、`img`、`host`、`keep`、`web`、`coder` | `TestOfficialPluginNames_ManifestsAligned` |
 | OA10 | Tab：`ag`→`agent`；`ho`→`host` | `TestCompleteFirstToken_AgentPrefix`、`TestCompleteFirstToken_HoToHost` |
 | OA11 | test-cross 含 cmd/ait | merge gate |
 | OA12 | agentcore 不 import 产品包（v4） | `TestAgentcore_NoProductImports`（= AC-V4-1） |
@@ -889,7 +889,7 @@ Loopback mocks for required external services (no real hosts or personal infra).
 |----|----------|------------|
 | PL1 | 当前 GOOS 的选择文件生效；Set 字段与能力矩阵一致 | `TestAppinit_SelectedSetMatchesMatrix` |
 | PL2 | 门面不 import `osport/os/*`、`osport/backends`、appinit | `TestFacades_ImportBoundaries` |
-| PL3 | `MustInit` Once；7 个 main 调用 | `TestAppinit_MustInitIdempotent`、`TestAppinit_MainsCallMustInit` |
+| PL3 | `MustInit` Once；8 个 main 调用 | `TestAppinit_MustInitIdempotent`、`TestAppinit_MainsCallMustInit` |
 | PL4–PL6 | UseBackend 注入 / unbound / nil→领域哨兵 | `TestUseBackend_NilIsUnsupported`、`TestList_UnboundBackend` |
 | PL7 | 已迁门面无否定式 OS tag 实装（Login OS 文件已删） | hostlogin 无 `list_linux.go` 等 |
 | PL8 | 远端 guest 包不在 osport | `TestOsport_NoRemoteGuestPackages` |
@@ -1177,6 +1177,7 @@ aitssh hostA                    # 无 --save
 | BI* | `internal/pkg/buildinfo` 三工具 version 共用 | `TestFormat_LdflagsWin`、`TestShort_DevFallback` |
 | KP* | `aitkeep` 常驻与资源限制 | `TestPing_PongAndNotFound`、`TestDecide_MemoryDoesNotThrottle`、`TestWatch_BudgetAndStableReset`、`TestReconcile_StaleGenerationKeepsRunning`、`TestCLI_Manifest` |
 | WT* | `aitweb` 本机 Web 入口 | `TestValidateListen_LoopbackOnly`、`TestGuard_HostAndOrigin`、`TestRun_JSONContentType`、`TestRegisterAll_DiscoveredPlugins`、`TestCLI_HelpExamplesFooter`、`TestRun_PassesArgsAndStdin` |
+| CD* | `aitcoder` 本机编码与格式化 | `TestCLI_HelpExamplesFooter`、`TestCLI_Manifest`、`TestCLI_Base64RoundTrip`、`TestCLI_JSONPrettyAndMinify`、`TestCLI_YAMLFormat`、`TestCLI_InvalidInput`、`TestCLI_TTYRejectsMissingArg`、`TestCLI_PipeStdin`、`TestOfficialPluginNames_ManifestsAligned` |
 | AG* | Agent Loop / agentcore（替代 A20–A22；含 AG-7…13 安全门） | `TestExecuteWriters_AgentRoutesLoop`、`TestPolicy_*`、`TestClassify_Chained*`、`TestRunBoundedCapture_*`、`TestWaitContinueOrExit_*`、`TestSetGetKey_AgentCommandTimeout` |
 | AT49 / AT57 | `ait agent`→Loop；顶层自由文本/`--plain`→errhint | `TestExecuteWriters_AgentRoutesLoop`、`TestRoute_UnknownFirstToken`、`TestExecuteWriters_FreeFormUnknown` |
 | AC-V4* | v4 边界（无 aimode；agentcore 无产品 import） | `TestRepo_NoAimodeImport`、`TestAgentcore_NoProductImports` |
@@ -1239,6 +1240,23 @@ aitssh hostA                    # 无 --save
 | WT11 | `cmd/web/main.go` 调用 `appinit.MustInit` | `TestAppinit_MainsCallMustInit` |
 | WT12 | Agent `ExecToolbox` 仍拒绝 `web`；`ClassifyToolbox("web serve")` 不是 Read | `TestExecToolbox_RejectsWeb`、`TestClassify_ToolboxRead` |
 | WT13 | `aitweb --help` 与 `aitweb serve --help` 含 `Usage:`、`Examples:` 与 help 尾注 | `TestCLI_HelpExamplesFooter` |
+
+### CD* 明细（`aitcoder` / 包 `aicoder`）
+
+| ID | 验收行为 | 自动化测试 |
+|----|----------|------------|
+| CD1 | `aitcoder --help` 与嵌套 `--help` 含 `Usage:`、`Examples:` 与 help 尾注 | `TestCLI_HelpExamplesFooter` |
+| CD2 | manifest 含 `"binary": "aitcoder"`；官方插件名含 `coder` | `TestCLI_Manifest`、`TestOfficialPluginNames_ManifestsAligned` |
+| CD3 | Base64 encode 后再 decode 得到原文 | `TestCLI_Base64RoundTrip` |
+| CD4 | `base64 decode` 不追加换行 | `TestCLI_Base64RoundTrip` |
+| CD5 | `json format` pretty；`--minify` 紧凑 | `TestCLI_JSONPrettyAndMinify` |
+| CD6 | `yaml format` 重新编码并带末尾换行 | `TestCLI_YAMLFormat` |
+| CD7 | 非法 Base64 / JSON / YAML 返回 errhint，不写半截结果 | `TestCLI_InvalidInput` |
+| CD8 | 无位置参数且 stdin 是 TTY 时拒绝 | `TestCLI_TTYRejectsMissingArg`、`TestRead_TTYRejects` |
+| CD9 | 无位置参数且 stdin 为管道时读取 stdin | `TestCLI_PipeStdin`、`TestRead_PipeStdin` |
+| CD10 | `internal/web` 与 `internal/ait` 不导入 `internal/coder`；`internal/coder` 不导入产品包 | `TestWeb_NoProductAppImports`、`TestAit_NoDirectAppImports`、`TestCoder_NoProductAppImports` |
+| CD11 | Agent `ExecToolbox` 仍拒绝 `coder` | `TestExecToolbox_RejectsCoder` |
+| CD12 | `cmd/coder/main.go` 调用 `appinit.MustInit` | `TestAppinit_MainsCallMustInit` |
 
 ## 索引
 

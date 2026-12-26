@@ -38,6 +38,7 @@ func TestAit_NoDirectAppImports(t *testing.T) {
 		"github.com/os-artificer/AiT/internal/log",
 		"github.com/os-artificer/AiT/internal/host",
 		"github.com/os-artificer/AiT/internal/img",
+		"github.com/os-artificer/AiT/internal/coder",
 	}
 	for _, line := range strings.Split(string(out), "\n") {
 		for _, imp := range strings.Fields(line) {
