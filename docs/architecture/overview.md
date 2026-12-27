@@ -17,7 +17,7 @@ Go 命令行工具箱，模块路径 `github.com/os-artificer/AiT`。
 - `aithost`（`host`）：CPU / 内存 / 磁盘 / 网络 / 协议 / 进程监视（Bubble Tea）；`users` 会话与登录历史。
 - `aitkeep`（`keep`）：进程监管；`GET /ping`；CPU / 内存 / 磁盘限制。
 - `aitweb`（`web`）：本机 Web 入口；只监听回环 HTTP，调用已发现的 AiT 命令。
-- `aitcoder`（`coder`）：本机编码与格式化；Base64、JSON、YAML。
+- `aitcoder`（`coder`）：本机编码与格式化；Base16、Base32、Base64、Base64url、JSON、YAML。
 
 共享库在 `internal/pkg/`。Agent Loop 内核：`agentcore`（引擎 `ai`；运维 `agentops` + `tooldispatch`；接线 `agentwire`；界面 `agentui`）。管理 CLI 与 connect：`internal/ait/agent`；路由：`internal/ait/router`。
 

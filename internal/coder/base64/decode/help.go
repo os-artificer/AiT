@@ -24,16 +24,17 @@ import (
 )
 
 const (
-	decodeIntro    = "Decode standard Base64 and write the original bytes with no extra newline."
-	decodeUsage    = "base64 decode [text]"
-	decodeArgsHelp = "  [text]    Base64 text to decode; omit to read piped stdin\n"
+	decodeIntro      = "Decode standard Base64 and write the original bytes with no extra newline."
+	decodeInputIntro = "Pass text as an argument, or from a pipe or redirect. Output goes to stdout."
+	decodeUsage      = "base64 decode [text]"
+	decodeArgsHelp   = "  [text]    Base64 text to decode; omit to read a pipe or redirect\n"
 )
 
 // WriteHelp prints aitcoder base64 decode --help to w.
 // w receives the help body. Returns a write error from the underlying writer.
 func WriteHelp(w io.Writer) error {
 	b := pkghelpdoc.NewBody(w)
-	if err := b.WriteIntro(decodeIntro); err != nil {
+	if err := b.WriteIntro(decodeIntro, decodeInputIntro); err != nil {
 		return err
 	}
 	if err := b.WriteUsage(toolname.CoderCLI(decodeUsage)); err != nil {

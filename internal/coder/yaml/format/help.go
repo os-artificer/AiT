@@ -24,16 +24,17 @@ import (
 )
 
 const (
-	formatIntro    = "Re-encode YAML with a trailing newline. Comments and original key order are not preserved."
-	formatUsage    = "yaml format [text]"
-	formatArgsHelp = "  [text]    YAML text to format; omit to read piped stdin\n"
+	formatIntro      = "Re-encode YAML with a trailing newline. Comments and original key order are not preserved."
+	formatInputIntro = "Pass text as an argument, or from a pipe or redirect. Output goes to stdout."
+	formatUsage      = "yaml format [text]"
+	formatArgsHelp   = "  [text]    YAML text to format; omit to read a pipe or redirect\n"
 )
 
 // WriteHelp prints aitcoder yaml format --help to w.
 // w receives the help body. Returns a write error from the underlying writer.
 func WriteHelp(w io.Writer) error {
 	b := pkghelpdoc.NewBody(w)
-	if err := b.WriteIntro(formatIntro); err != nil {
+	if err := b.WriteIntro(formatIntro, formatInputIntro); err != nil {
 		return err
 	}
 	if err := b.WriteUsage(toolname.CoderCLI(formatUsage)); err != nil {

@@ -37,8 +37,12 @@ func TestRead_Argument(t *testing.T) {
 }
 
 func TestRead_EmptyArgument(t *testing.T) {
-	if _, err := Read([]string{""}); err == nil {
+	_, err := Read([]string{""})
+	if err == nil {
 		t.Fatal("expected empty input error")
+	}
+	if !strings.Contains(err.Error(), "argument") || !strings.Contains(err.Error(), "pipe or redirect") {
+		t.Fatalf("empty input explain: %v", err)
 	}
 }
 
@@ -61,6 +65,9 @@ func TestRead_TTYRejects(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "yaml format") {
 		t.Fatalf("err=%v", err)
+	}
+	if !strings.Contains(err.Error(), "argument") || !strings.Contains(err.Error(), "pipe or redirect") {
+		t.Fatalf("tty input explain: %v", err)
 	}
 }
 

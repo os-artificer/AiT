@@ -24,17 +24,18 @@ import (
 )
 
 const (
-	formatIntro     = "Pretty-print JSON with a trailing newline. --minify writes compact JSON."
-	formatUsage     = "json format [flags] [text]"
-	formatArgsHelp  = "  [text]    JSON text to format; omit to read piped stdin\n"
-	formatFlagsHelp = "  --minify    write compact JSON\n"
+	formatIntro      = "Pretty-print JSON with a trailing newline. --minify writes compact JSON."
+	formatInputIntro = "Pass text as an argument, or from a pipe or redirect. Output goes to stdout."
+	formatUsage      = "json format [flags] [text]"
+	formatArgsHelp   = "  [text]    JSON text to format; omit to read a pipe or redirect\n"
+	formatFlagsHelp  = "  --minify    write compact JSON\n"
 )
 
 // WriteHelp prints aitcoder json format --help to w.
 // w receives the help body. Returns a write error from the underlying writer.
 func WriteHelp(w io.Writer) error {
 	b := pkghelpdoc.NewBody(w)
-	if err := b.WriteIntro(formatIntro); err != nil {
+	if err := b.WriteIntro(formatIntro, formatInputIntro); err != nil {
 		return err
 	}
 	if err := b.WriteUsage(toolname.CoderCLI(formatUsage)); err != nil {

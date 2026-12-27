@@ -26,6 +26,8 @@
 - 【Changed】`aitcoder` 的未知旗标和多余参数不再标成未知命令；嵌套错误的 Try 指向当前命令。yaml / base64 帮助补上参数和管道示例。`yaml format` 拒绝多余文档。
 - 【Changed】`yaml format` 接受 `null` 与 `~`。叶子命令把以 `-` 开头的文本当作位置参数。根帮助补上 json / base64 的文件重定向示例。`version` 后的多余参数按参数错误提示。
 - 【Fixed】叶子命令拒绝未知的 `--` 旗标。`--` 之后的字面量 `--` 可作为输入。`json format --minify=true` 输出紧凑 JSON。`version` 后的多余参数首行改为 `too many arguments`。
+- 【Changed】`aitcoder` 帮助和缺输入说明写明可用命令行参数或管道/重定向，结果写 stdout；根帮助和 `base64 --help` 补上 decode 与 `< file` 示例。
+- 【Added】`aitcoder` 提供 `base16`、`base32`、`base64url` 的 `encode` / `decode`。输入规则与现有 `base64` 相同；decode 按原始字节输出。
 
 ## aitweb
 

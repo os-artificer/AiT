@@ -28,11 +28,14 @@ func cobraHelpTries(args []string) []string {
 		return []string{help, toolname.CoderCLI(exampleJSONFormat) + exampleJSONArg}
 	case cmdYAML:
 		return []string{help, toolname.CoderCLI(exampleYAMLFormat) + exampleYAMLArg}
+	case cmdBase16:
+		return encodeDecodeTries(help, args, exampleBase16Decode, exampleBase16Encode)
+	case cmdBase32:
+		return encodeDecodeTries(help, args, exampleBase32Decode, exampleBase32Encode)
 	case cmdBase64:
-		if len(args) > 1 && args[1] == nestedDecode {
-			return []string{help, toolname.CoderCLI(exampleDecodeCmd)}
-		}
-		return []string{help, toolname.CoderCLI(exampleEncodeHello)}
+		return encodeDecodeTries(help, args, exampleDecodeCmd, exampleEncodeHello)
+	case cmdBase64url:
+		return encodeDecodeTries(help, args, exampleBase64urlDec, exampleBase64urlEnc)
 	case cmdVersion:
 		return []string{help, toolname.CoderCLI(exampleVersion)}
 	default:

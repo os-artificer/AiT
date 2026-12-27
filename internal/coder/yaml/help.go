@@ -26,7 +26,8 @@ import (
 )
 
 const (
-	yamlIntro       = "Re-encode YAML. Comments and original key order are not preserved. Pass text as an argument or pipe stdin."
+	yamlIntro       = "Re-encode YAML. Comments and original key order are not preserved."
+	yamlInputIntro  = "Pass text as an argument, or from a pipe or redirect. Output goes to stdout."
 	exampleFormat   = "yaml format"
 	exampleInline   = `yaml format "a: 1"`
 	pipeEchoYAML    = "echo 'a: 1' | "
@@ -38,7 +39,7 @@ const (
 // w receives the help body. Returns a write error from the underlying writer.
 func WriteHelp(w io.Writer) error {
 	b := pkghelpdoc.NewBody(w)
-	if err := b.WriteIntro(yamlIntro); err != nil {
+	if err := b.WriteIntro(yamlIntro, yamlInputIntro); err != nil {
 		return err
 	}
 	if err := b.WriteUsage(toolname.CoderCLI(Name + parentHelpUsage)); err != nil {

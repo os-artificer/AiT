@@ -26,7 +26,7 @@ import (
 )
 
 const (
-	jsonIntro       = "Pretty-print JSON. Use --minify for compact output. Pass text as an argument or pipe stdin."
+	jsonIntro       = "Pretty-print JSON. Use --minify for compact output. Pass text as an argument, or from a pipe or redirect. Output goes to stdout."
 	exampleFormat   = "json format"
 	exampleMinify   = "json format --minify"
 	exampleJSONArg  = `'{"b":1,"a":2}'`

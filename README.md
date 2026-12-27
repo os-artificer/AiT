@@ -11,7 +11,7 @@
 - [`aithost`](cmd/host) — 主机 CPU / 内存 / 磁盘 / 网络 / 进程监视。说明见 [aihost](docs/guide/aihost.md)（插件 `host`）。
 - [`aitkeep`](cmd/keep) — 进程监管（插件命令 `keep`；`GET /ping` 返回 `pong`）。说明见 [aitkeep](docs/guide/aitkeep.md)。
 - [`aitweb`](cmd/web) — 本机在线工具（插件命令 `web`；只监听回环 HTTP）。说明见 [aitweb](docs/guide/aitweb.md)。
-- [`aitcoder`](cmd/coder) — 本机编码与格式化（插件命令 `coder`；Base64、JSON、YAML）。说明见 [aitcoder](docs/guide/aitcoder.md)。
+- [`aitcoder`](cmd/coder) — 本机编码与格式化（插件命令 `coder`；Base16、Base32、Base64、Base64url、JSON、YAML）。说明见 [aitcoder](docs/guide/aitcoder.md)。
 
 ## 能力概览
 

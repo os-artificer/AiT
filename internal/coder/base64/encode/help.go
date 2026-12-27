@@ -24,16 +24,17 @@ import (
 )
 
 const (
-	encodeIntro    = "Encode text as standard Base64 and write it with a trailing newline."
-	encodeUsage    = "base64 encode [text]"
-	encodeArgsHelp = "  [text]    text to encode; omit to read piped stdin\n"
+	encodeIntro      = "Encode text as standard Base64 and write it with a trailing newline."
+	encodeInputIntro = "Pass text as an argument, or from a pipe or redirect. Output goes to stdout."
+	encodeUsage      = "base64 encode [text]"
+	encodeArgsHelp   = "  [text]    text to encode; omit to read a pipe or redirect\n"
 )
 
 // WriteHelp prints aitcoder base64 encode --help to w.
 // w receives the help body. Returns a write error from the underlying writer.
 func WriteHelp(w io.Writer) error {
 	b := pkghelpdoc.NewBody(w)
-	if err := b.WriteIntro(encodeIntro); err != nil {
+	if err := b.WriteIntro(encodeIntro, encodeInputIntro); err != nil {
 		return err
 	}
 	if err := b.WriteUsage(toolname.CoderCLI(encodeUsage)); err != nil {

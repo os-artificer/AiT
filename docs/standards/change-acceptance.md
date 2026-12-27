@@ -1177,7 +1177,7 @@ aitssh hostA                    # 无 --save
 | BI* | `internal/pkg/buildinfo` 三工具 version 共用 | `TestFormat_LdflagsWin`、`TestShort_DevFallback` |
 | KP* | `aitkeep` 常驻与资源限制 | `TestPing_PongAndNotFound`、`TestDecide_MemoryDoesNotThrottle`、`TestWatch_BudgetAndStableReset`、`TestReconcile_StaleGenerationKeepsRunning`、`TestCLI_Manifest` |
 | WT* | `aitweb` 本机 Web 入口 | `TestValidateListen_LoopbackOnly`、`TestGuard_HostAndOrigin`、`TestRun_JSONContentType`、`TestRegisterAll_DiscoveredPlugins`、`TestCLI_HelpExamplesFooter`、`TestRun_PassesArgsAndStdin` |
-| CD* | `aitcoder` 本机编码与格式化 | `TestCLI_HelpExamplesFooter`、`TestCLI_Manifest`、`TestCLI_Base64RoundTrip`、`TestCLI_JSONPrettyAndMinify`、`TestCLI_YAMLFormat`、`TestCLI_InvalidInput`、`TestCLI_TTYRejectsMissingArg`、`TestCLI_PipeStdin`、`TestOfficialPluginNames_ManifestsAligned` |
+| CD* | `aitcoder` 本机编码与格式化 | `TestCLI_HelpExamplesFooter`、`TestCLI_Manifest`、`TestCLI_Base64RoundTrip`、`TestCLI_Base16RoundTrip`、`TestCLI_Base32RoundTrip`、`TestCLI_Base64URLRoundTrip`、`TestCLI_JSONPrettyAndMinify`、`TestCLI_YAMLFormat`、`TestCLI_InvalidInput`、`TestCLI_UnknownNestedCommand`、`TestCLI_TTYRejectsMissingArg`、`TestCLI_PipeStdin`、`TestOfficialPluginNames_ManifestsAligned` |
 | AG* | Agent Loop / agentcore（替代 A20–A22；含 AG-7…13 安全门） | `TestExecuteWriters_AgentRoutesLoop`、`TestPolicy_*`、`TestClassify_Chained*`、`TestRunBoundedCapture_*`、`TestWaitContinueOrExit_*`、`TestSetGetKey_AgentCommandTimeout` |
 | AT49 / AT57 | `ait agent`→Loop；顶层自由文本/`--plain`→errhint | `TestExecuteWriters_AgentRoutesLoop`、`TestRoute_UnknownFirstToken`、`TestExecuteWriters_FreeFormUnknown` |
 | AC-V4* | v4 边界（无 aimode；agentcore 无产品 import） | `TestRepo_NoAimodeImport`、`TestAgentcore_NoProductImports` |
@@ -1245,18 +1245,21 @@ aitssh hostA                    # 无 --save
 
 | ID | 验收行为 | 自动化测试 |
 |----|----------|------------|
-| CD1 | `aitcoder --help` 与嵌套 `--help` 含 `Usage:`、`Examples:` 与 help 尾注 | `TestCLI_HelpExamplesFooter` |
+| CD1 | `aitcoder --help` 与嵌套 `--help` 含 `Usage:`、`Examples:` 与 help 尾注；数据处理命令帮助含参数或管道/重定向说明。覆盖 `base16` / `base32` / `base64` / `base64url` / `json` / `yaml` | `TestCLI_HelpExamplesFooter` |
 | CD2 | manifest 含 `"binary": "aitcoder"`；官方插件名含 `coder` | `TestCLI_Manifest`、`TestOfficialPluginNames_ManifestsAligned` |
 | CD3 | Base64 encode 后再 decode 得到原文 | `TestCLI_Base64RoundTrip` |
 | CD4 | `base64 decode` 不追加换行 | `TestCLI_Base64RoundTrip` |
 | CD5 | `json format` pretty；`--minify` 紧凑 | `TestCLI_JSONPrettyAndMinify` |
 | CD6 | `yaml format` 重新编码并带末尾换行 | `TestCLI_YAMLFormat` |
-| CD7 | 非法 Base64 / JSON / YAML 返回 errhint，不写半截结果 | `TestCLI_InvalidInput` |
-| CD8 | 无位置参数且 stdin 是 TTY 时拒绝 | `TestCLI_TTYRejectsMissingArg`、`TestRead_TTYRejects` |
+| CD7 | 非法 Base16 / Base32 / Base64 / Base64url / JSON / YAML 返回 errhint，不写半截结果。`base64url` 拒绝 `/`；`base32` 拒绝小写或缺 padding | `TestCLI_InvalidInput` |
+| CD8 | 无位置参数且 stdin 是 TTY 时拒绝；缺输入说明含 argument 与 pipe/redirect | `TestCLI_TTYRejectsMissingArg`、`TestRead_TTYRejects` |
 | CD9 | 无位置参数且 stdin 为管道时读取 stdin | `TestCLI_PipeStdin`、`TestRead_PipeStdin` |
 | CD10 | `internal/web` 与 `internal/ait` 不导入 `internal/coder`；`internal/coder` 不导入产品包 | `TestWeb_NoProductAppImports`、`TestAit_NoDirectAppImports`、`TestCoder_NoProductAppImports` |
 | CD11 | Agent `ExecToolbox` 仍拒绝 `coder` | `TestExecToolbox_RejectsCoder` |
 | CD12 | `cmd/coder/main.go` 调用 `appinit.MustInit` | `TestAppinit_MainsCallMustInit` |
+| CD13 | `base16` / `base32` / `base64url` encode 后再 decode 得到原文 | `TestCLI_Base16RoundTrip`、`TestCLI_Base32RoundTrip`、`TestCLI_Base64URLRoundTrip` |
+| CD14 | `base16 decode` / `base32 decode` / `base64url decode` 不追加换行 | `TestCLI_Base16RoundTrip`、`TestCLI_Base32RoundTrip`、`TestCLI_Base64URLRoundTrip` |
+| CD15 | 新编码的未知嵌套命令 Try 指向当前命令，不引用 `base64 encode` | `TestCLI_UnknownNestedCommand` |
 
 ## 索引
 

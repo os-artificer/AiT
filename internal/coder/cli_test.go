@@ -64,9 +64,18 @@ func withPipeStdin(t *testing.T, text string) {
 func TestCLI_HelpExamplesFooter(t *testing.T) {
 	for _, args := range [][]string{
 		{"--help"},
+		{"base16", "--help"},
+		{"base16", "encode", "--help"},
+		{"base16", "decode", "--help"},
+		{"base32", "--help"},
+		{"base32", "encode", "--help"},
+		{"base32", "decode", "--help"},
 		{"base64", "--help"},
 		{"base64", "encode", "--help"},
 		{"base64", "decode", "--help"},
+		{"base64url", "--help"},
+		{"base64url", "encode", "--help"},
+		{"base64url", "decode", "--help"},
 		{"json", "--help"},
 		{"json", "format", "--help"},
 		{"yaml", "--help"},
@@ -124,12 +133,22 @@ func TestCLI_HelpExamplesFooter(t *testing.T) {
 		want []string
 	}{
 		{[]string{"--help"}, []string{
+			"base16 encode hello",
+			"base16 decode 68656c6c6f",
+			"base32 encode hello",
+			"base32 decode NBSWY3DP",
 			"echo hello | ",
 			"base64 encode < notes.txt",
+			"base64 decode aGVsbG8=",
+			"echo aGVsbG8= | ",
+			"base64 decode < encoded.txt",
+			"base64url encode hello?",
+			"base64url decode aGVsbG8_",
 			`echo '{"a":1}' | `,
 			"json format < data.json",
 			"echo 'a: 1' | ",
 			"yaml format < data.yaml",
+			"from a pipe or redirect",
 		}},
 		{[]string{"yaml", "--help"}, []string{
 			`yaml format "a: 1"`,
@@ -141,10 +160,49 @@ func TestCLI_HelpExamplesFooter(t *testing.T) {
 			"echo 'a: 1' | ",
 			"yaml format < data.yaml",
 		}},
+		{[]string{"base16", "--help"}, []string{
+			"base16 encode hello",
+			"echo hello | ",
+			"echo 68656c6c6f | ",
+			"base16 encode < notes.txt",
+			"base16 decode < encoded.txt",
+			"from a pipe or redirect",
+		}},
+		{[]string{"base16", "encode", "--help"}, []string{
+			"base16 encode hello",
+			"echo hello | ",
+			"base16 encode < notes.txt",
+		}},
+		{[]string{"base16", "decode", "--help"}, []string{
+			"base16 decode 68656c6c6f",
+			"echo 68656c6c6f | ",
+			"base16 decode < encoded.txt",
+		}},
+		{[]string{"base32", "--help"}, []string{
+			"base32 encode hello",
+			"echo hello | ",
+			"echo NBSWY3DP | ",
+			"base32 encode < notes.txt",
+			"base32 decode < encoded.txt",
+			"from a pipe or redirect",
+		}},
+		{[]string{"base32", "encode", "--help"}, []string{
+			"base32 encode hello",
+			"echo hello | ",
+			"base32 encode < notes.txt",
+		}},
+		{[]string{"base32", "decode", "--help"}, []string{
+			"base32 decode NBSWY3DP",
+			"echo NBSWY3DP | ",
+			"base32 decode < encoded.txt",
+		}},
 		{[]string{"base64", "--help"}, []string{
 			"base64 encode hello",
 			"echo hello | ",
 			"echo aGVsbG8= | ",
+			"base64 encode < notes.txt",
+			"base64 decode < encoded.txt",
+			"from a pipe or redirect",
 		}},
 		{[]string{"base64", "encode", "--help"}, []string{
 			"base64 encode hello",
@@ -156,6 +214,24 @@ func TestCLI_HelpExamplesFooter(t *testing.T) {
 			"echo aGVsbG8= | ",
 			"base64 decode < encoded.txt",
 		}},
+		{[]string{"base64url", "--help"}, []string{
+			"base64url encode hello?",
+			"echo 'hello?' | ",
+			"echo aGVsbG8_ | ",
+			"base64url encode < notes.txt",
+			"base64url decode < encoded.txt",
+			"from a pipe or redirect",
+		}},
+		{[]string{"base64url", "encode", "--help"}, []string{
+			"base64url encode hello?",
+			"echo 'hello?' | ",
+			"base64url encode < notes.txt",
+		}},
+		{[]string{"base64url", "decode", "--help"}, []string{
+			"base64url decode aGVsbG8_",
+			"echo aGVsbG8_ | ",
+			"base64url decode < encoded.txt",
+		}},
 	}
 	for _, tc := range helpCases {
 		var helpOut bytes.Buffer
@@ -166,6 +242,34 @@ func TestCLI_HelpExamplesFooter(t *testing.T) {
 			if !strings.Contains(helpOut.String(), want) {
 				t.Fatalf("args=%v help missing %q: %s", tc.args, want, helpOut.String())
 			}
+		}
+	}
+
+	for _, args := range [][]string{
+		{"--help"},
+		{"base16", "--help"},
+		{"base16", "encode", "--help"},
+		{"base16", "decode", "--help"},
+		{"base32", "--help"},
+		{"base32", "encode", "--help"},
+		{"base32", "decode", "--help"},
+		{"base64", "--help"},
+		{"base64", "encode", "--help"},
+		{"base64", "decode", "--help"},
+		{"base64url", "--help"},
+		{"base64url", "encode", "--help"},
+		{"base64url", "decode", "--help"},
+		{"json", "--help"},
+		{"json", "format", "--help"},
+		{"yaml", "--help"},
+		{"yaml", "format", "--help"},
+	} {
+		var helpOut bytes.Buffer
+		if err := ExecuteWriters(args, &helpOut, &errBuf); err != nil {
+			t.Fatalf("args=%v err=%v", args, err)
+		}
+		if !strings.Contains(helpOut.String(), "from a pipe or redirect") {
+			t.Fatalf("args=%v help missing pipe/redirect wording: %s", args, helpOut.String())
 		}
 	}
 }
@@ -185,7 +289,10 @@ func TestCLI_ParentNoSubcommandHelp(t *testing.T) {
 		args []string
 		want []string
 	}{
+		{[]string{"base16"}, []string{"encode", "decode"}},
+		{[]string{"base32"}, []string{"encode", "decode"}},
 		{[]string{"base64"}, []string{"encode", "decode"}},
+		{[]string{"base64url"}, []string{"encode", "decode"}},
 		{[]string{"json"}, []string{"format"}},
 		{[]string{"yaml"}, []string{"format"}},
 	}
@@ -235,6 +342,40 @@ func TestCLI_Base64RoundTrip(t *testing.T) {
 	}
 }
 
+// TestCLI_Base16RoundTrip covers CD13 and CD14.
+func TestCLI_Base16RoundTrip(t *testing.T) {
+	assertEncodeDecodeRoundTrip(t, "base16", "hello", "68656c6c6f\n")
+}
+
+// TestCLI_Base32RoundTrip covers CD13 and CD14.
+func TestCLI_Base32RoundTrip(t *testing.T) {
+	assertEncodeDecodeRoundTrip(t, "base32", "hello", "NBSWY3DP\n")
+}
+
+// TestCLI_Base64URLRoundTrip covers CD13 and CD14.
+func TestCLI_Base64URLRoundTrip(t *testing.T) {
+	assertEncodeDecodeRoundTrip(t, "base64url", "hello?", "aGVsbG8_\n")
+}
+
+func assertEncodeDecodeRoundTrip(t *testing.T, cmd, plain, encodedWant string) {
+	t.Helper()
+	var encoded, errBuf bytes.Buffer
+	if err := ExecuteWriters([]string{cmd, "encode", plain}, &encoded, &errBuf); err != nil {
+		t.Fatal(err)
+	}
+	if encoded.String() != encodedWant {
+		t.Fatalf("encoded=%q", encoded.String())
+	}
+
+	var decoded bytes.Buffer
+	if err := ExecuteWriters([]string{cmd, "decode", strings.TrimSpace(encoded.String())}, &decoded, &errBuf); err != nil {
+		t.Fatal(err)
+	}
+	if decoded.String() != plain {
+		t.Fatalf("decoded=%q", decoded.String())
+	}
+}
+
 // TestCLI_JSONPrettyAndMinify covers CD5.
 func TestCLI_JSONPrettyAndMinify(t *testing.T) {
 	var pretty, errBuf bytes.Buffer
@@ -276,7 +417,16 @@ func TestCLI_YAMLFormat(t *testing.T) {
 // TestCLI_InvalidInput covers CD7.
 func TestCLI_InvalidInput(t *testing.T) {
 	cases := [][]string{
+		{"base16", "decode", "!!!!"},
+		{"base16", "decode", "68656c6c6"},
+		{"base16", "decode", "0x68656c6c6f"},
+		{"base32", "decode", "!!!!"},
+		{"base32", "decode", "nbswy3dp"},
+		{"base32", "decode", "MY"},
 		{"base64", "decode", "!!!!"},
+		{"base64", "decode", "aGVsbG8_"},
+		{"base64url", "decode", "!!!!"},
+		{"base64url", "decode", "aGVsbG8/"},
 		{"json", "format", "{]"},
 		{"yaml", "format", "["},
 	}
@@ -307,6 +457,9 @@ func TestCLI_TTYRejectsMissingArg(t *testing.T) {
 	}
 	if strings.Contains(err.Error(), "base64 encode hello") {
 		t.Fatalf("yaml TTY error cited base64: %v", err)
+	}
+	if !strings.Contains(err.Error(), "argument") || !strings.Contains(err.Error(), "pipe or redirect") {
+		t.Fatalf("missing input explain: %v", err)
 	}
 }
 
@@ -376,23 +529,35 @@ func TestCLI_UnknownCommand(t *testing.T) {
 	}
 }
 
+// TestCLI_UnknownNestedCommand covers CD15 for new encodings and json.
 func TestCLI_UnknownNestedCommand(t *testing.T) {
-	var out, errBuf bytes.Buffer
-	err := ExecuteWriters([]string{"json", "nope"}, &out, &errBuf)
-	if err == nil {
-		t.Fatal("expected nested unknown command error")
+	cases := []struct {
+		args []string
+		want string
+	}{
+		{[]string{"json", "nope"}, "json format"},
+		{[]string{"base16", "nope"}, "base16 encode hello"},
+		{[]string{"base32", "nope"}, "base32 encode hello"},
+		{[]string{"base64url", "nope"}, "base64url encode hello?"},
 	}
-	if !strings.Contains(err.Error(), "unknown command") {
-		t.Fatalf("err=%v", err)
-	}
-	if !strings.Contains(err.Error(), "Try:") || !strings.Contains(err.Error(), toolname.CoderCLI("--help")) {
-		t.Fatalf("err=%v", err)
-	}
-	if !strings.Contains(err.Error(), "json format") {
-		t.Fatalf("nested unknown command Try missing json format: %v", err)
-	}
-	if strings.Contains(err.Error(), "base64 encode") {
-		t.Fatalf("nested unknown command cited base64: %v", err)
+	for _, tc := range cases {
+		var out, errBuf bytes.Buffer
+		err := ExecuteWriters(tc.args, &out, &errBuf)
+		if err == nil {
+			t.Fatalf("args=%v expected nested unknown command error", tc.args)
+		}
+		if !strings.Contains(err.Error(), "unknown command") {
+			t.Fatalf("args=%v err=%v", tc.args, err)
+		}
+		if !strings.Contains(err.Error(), "Try:") || !strings.Contains(err.Error(), toolname.CoderCLI("--help")) {
+			t.Fatalf("args=%v err=%v", tc.args, err)
+		}
+		if !strings.Contains(err.Error(), tc.want) {
+			t.Fatalf("args=%v nested unknown command Try missing %q: %v", tc.args, tc.want, err)
+		}
+		if strings.Contains(err.Error(), "base64 encode") {
+			t.Fatalf("args=%v nested unknown command cited base64: %v", tc.args, err)
+		}
 	}
 }
 
@@ -400,8 +565,14 @@ func TestCLI_UnknownFlag(t *testing.T) {
 	cases := [][]string{
 		{"json", "format", "--nope"},
 		{"yaml", "format", "--nope"},
+		{"base16", "encode", "--nope"},
+		{"base16", "decode", "--nope"},
+		{"base32", "encode", "--nope"},
+		{"base32", "decode", "--nope"},
 		{"base64", "encode", "--nope"},
 		{"base64", "decode", "--nope"},
+		{"base64url", "encode", "--nope"},
+		{"base64url", "decode", "--nope"},
 	}
 	for _, args := range cases {
 		var out, errBuf bytes.Buffer

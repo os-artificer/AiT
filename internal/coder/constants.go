@@ -17,8 +17,9 @@
 package aicoder
 
 const (
-	rootShort             = "Encode and format local text"
-	rootHelpIntro         = "Encode Base64 and format JSON or YAML from an argument or piped stdin."
+	rootShort     = "Encode and format local text"
+	rootHelpIntro = "Encode Base16, Base32, Base64, or Base64url and format JSON or YAML " +
+		"from an argument, or from a pipe or redirect. Output goes to stdout."
 	rootLongFmt           = "Run '%s --help' for usage and examples."
 	unknownCommandFmt     = "unknown command %q"
 	unknownCommandExplain = "Unrecognized aitcoder command."
@@ -28,12 +29,22 @@ const (
 	helpTry               = "--help"
 	cmdJSON               = "json"
 	cmdYAML               = "yaml"
+	cmdBase16             = "base16"
+	cmdBase32             = "base32"
 	cmdBase64             = "base64"
+	cmdBase64url          = "base64url"
 	cmdVersion            = "version"
 	nestedDecode          = "decode"
 	exampleEncodeCmd      = "base64 encode"
 	exampleDecodeCmd      = "base64 decode"
 	exampleEncodeHello    = "base64 encode hello"
+	exampleDecodeHello    = "base64 decode aGVsbG8="
+	exampleBase16Encode   = "base16 encode hello"
+	exampleBase16Decode   = "base16 decode 68656c6c6f"
+	exampleBase32Encode   = "base32 encode hello"
+	exampleBase32Decode   = "base32 decode NBSWY3DP"
+	exampleBase64urlEnc   = "base64url encode hello?"
+	exampleBase64urlDec   = "base64url decode aGVsbG8_"
 	exampleJSONFormat     = "json format"
 	exampleJSONMinify     = "json format --minify"
 	exampleJSONArg        = ` '{"a":1}'`
@@ -43,8 +54,10 @@ const (
 	pipeJSON              = `echo '{"a":1}' | `
 	pipeYAML              = `echo 'a: 1' | `
 	pipeEncode            = "echo hello | "
+	pipeDecode            = "echo aGVsbG8= | "
 	stdinYAMLFile         = " < data.yaml"
 	stdinJSONFile         = " < data.json"
 	stdinNotesFile        = " < notes.txt"
+	stdinEncodedFile      = " < encoded.txt"
 	rootHelpUsage         = "[command]"
 )

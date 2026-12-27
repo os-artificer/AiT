@@ -18,9 +18,9 @@ package input
 
 const (
 	emptyInputMsg      = "empty input"
-	emptyInputExplain  = "Pass text as an argument or pipe stdin."
+	emptyInputExplain  = "Pass text as an argument, or from a pipe or redirect."
 	ttyInputMsg        = "missing input"
-	ttyInputExplain    = "stdin is a terminal; pass text as an argument or pipe stdin."
+	ttyInputExplain    = "stdin is a terminal; pass text as an argument, or from a pipe or redirect."
 	tooManyArgsMsg     = "too many arguments"
 	tooManyArgsExplain = "Pass at most one text argument."
 	helpTry            = "--help"

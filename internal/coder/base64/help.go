@@ -26,13 +26,15 @@ import (
 )
 
 const (
-	base64Intro     = "Encode or decode standard Base64. Pass text as an argument or pipe stdin."
+	base64Intro     = "Encode or decode standard Base64. Pass text as an argument, or from a pipe or redirect. Output goes to stdout."
 	exampleEncode   = "base64 encode hello"
 	exampleDecode   = "base64 decode aGVsbG8="
 	pipeEncode      = "echo hello | "
 	pipeDecode      = "echo aGVsbG8= | "
 	encodePath      = "base64 encode"
 	decodePath      = "base64 decode"
+	stdinNotesFile  = " < notes.txt"
+	stdinEncoded    = " < encoded.txt"
 	parentHelpUsage = " [command]"
 )
 
@@ -54,6 +56,8 @@ func WriteHelp(w io.Writer) error {
 		toolname.CoderCLI(exampleDecode),
 		pipeEncode+toolname.CoderCLI(encodePath),
 		pipeDecode+toolname.CoderCLI(decodePath),
+		toolname.CoderCLI(encodePath)+stdinNotesFile,
+		toolname.CoderCLI(decodePath)+stdinEncoded,
 	); err != nil {
 		return err
 	}
