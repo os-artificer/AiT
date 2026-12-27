@@ -111,7 +111,7 @@ aitcoder url decode < encoded.txt
 aitcoder url decode --form 'hello+world'
 ```
 
-`aitweb` 调用时 stdin 是管道，走读取 stdin 的路径。二进制内容走 stdin，不走位置参数。
+`aitui` 调用时 stdin 是管道，走读取 stdin 的路径。二进制内容走 stdin，不走位置参数。
 
 ## 输出
 

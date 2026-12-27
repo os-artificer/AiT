@@ -21,11 +21,13 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/os-artificer/AiT/internal/pkg/coderfail"
+
 	"gopkg.in/yaml.v3"
 )
 
 const (
-	invalidYAML = "invalid YAML"
+	invalidYAML = coderfail.InvalidYAML
 	yamlIndent  = 2
 )
 

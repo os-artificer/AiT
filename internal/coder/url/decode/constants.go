@@ -16,6 +16,8 @@
 
 package decode
 
+import "github.com/os-artificer/AiT/internal/pkg/coderfail"
+
 const (
 	cmdPath         = "url decode"
 	exampleEncoded  = "url decode 'hello%3F'"
@@ -23,5 +25,5 @@ const (
 	pipeEchoEncoded = "echo 'hello%3F' | "
 	stdinEncoded    = " < encoded.txt"
 	unknownFlagFmt  = "unknown flag: %s"
-	invalidURL      = "invalid URL encoding"
+	invalidURL      = coderfail.InvalidURL
 )

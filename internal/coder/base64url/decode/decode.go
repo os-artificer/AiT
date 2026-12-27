@@ -20,9 +20,11 @@ import (
 	"bytes"
 	"encoding/base64"
 	"fmt"
+
+	"github.com/os-artificer/AiT/internal/pkg/coderfail"
 )
 
-const invalidBase64url = "invalid Base64url"
+const invalidBase64url = coderfail.InvalidBase64URL
 
 // Decode returns the raw bytes for Base64url input.
 // data may include surrounding whitespace. Returns an error when data is not valid Base64url.

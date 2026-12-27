@@ -20,9 +20,11 @@ import (
 	"bytes"
 	"encoding/base32"
 	"fmt"
+
+	"github.com/os-artificer/AiT/internal/pkg/coderfail"
 )
 
-const invalidBase32 = "invalid Base32"
+const invalidBase32 = coderfail.InvalidBase32
 
 // Decode returns the raw bytes for standard Base32 input.
 // data may include surrounding whitespace. Returns an error when data is not valid Base32.

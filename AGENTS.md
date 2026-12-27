@@ -36,7 +36,7 @@
 
 ## Build and validation
 
-需要 Go 1.25+（见 `go.mod`）。
+需要 Go 1.25+（见 `go.mod`）。页面行为测试需要 Node；CI 会安装 Node 22。
 
 ```bash
 make build

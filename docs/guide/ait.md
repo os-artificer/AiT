@@ -2,7 +2,7 @@
 
 无参 `ait` 或 `ait shell` 打开工具箱 REPL（提示符 `ait>`）。Agent Loop 仅经 `ait agent` 进入。未配置 AI 时，`ait agent` 退出并在 stderr 打印 `AI not configured` 与 `Try:`（DeepSeek、Minimax、Ollama、`ait agent --help`）。
 
-顶层可分发插件：`ait ssh`、`ait log`、`ait img`、`ait host`、`ait keep`、`ait web`、`ait coder`。`install` / `update` / `upgrade` 仅在工具箱 REPL 内置，不在顶层 argv。顶层自由文本（如 `ait list files`）为未知命令，并提示 `Try: ait agent`。
+顶层可分发插件：`ait ssh`、`ait log`、`ait img`、`ait host`、`ait keep`、`ait ui`、`ait coder`。`install` / `update` / `upgrade` 仅在工具箱 REPL 内置，不在顶层 argv。顶层自由文本（如 `ait list files`）为未知命令，并提示 `Try: ait agent`。
 
 ## 用法
 
@@ -60,14 +60,14 @@ ait> exit
 | `img` | `aitimg` |
 | `host` | `aithost` |
 | `keep` | `aitkeep` |
-| `web` | `aitweb` |
+| `ui` | `aitui` |
 | `coder` | `aitcoder` |
 
-遗留名仍映射：`aissh`→`ssh`，`ailog`→`log`，`aiimg`→`img`，`aihost`→`host`；以及二进制名 `aitssh` / `aitlog` / `aitimg` / `aithost` / `aitkeep` / `aitweb` / `aitcoder`。
+遗留名仍映射：`aissh`→`ssh`，`ailog`→`log`，`aiimg`→`img`，`aihost`→`host`；以及二进制名 `aitssh` / `aitlog` / `aitimg` / `aithost` / `aitkeep` / `aitui` / `aitcoder`。
 
 ## install / update / upgrade
 
-在工具箱 shell（`ait` 或 `ait shell`）中从 [GitHub Release](https://github.com/os-artificer/AiT/releases) 拉取官方二进制。官方插件：`ssh`、`log`、`img`、`host`、`keep`、`web`、`coder`。
+在工具箱 shell（`ait` 或 `ait shell`）中从 [GitHub Release](https://github.com/os-artificer/AiT/releases) 拉取官方二进制。官方插件：`ssh`、`log`、`img`、`host`、`keep`、`ui`、`coder`。
 
 `upgrade` 不接受插件名。无参时更新 `ait` 与已装官方插件。`update` 可带插件名，只更新已装官方插件。
 

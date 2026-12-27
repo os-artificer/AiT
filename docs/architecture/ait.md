@@ -38,7 +38,7 @@ cmd/ait → internal/ait（包名 ait：Run、Execute、help）
 | `shell`（无后续参数） | 工具箱 REPL（`shell.RunREPL`） |
 | `shell -h` / `shell --help` | `WriteShellHelp` |
 | `shell` 带其他参数 | `unknown ait shell command`，提示使用 `ait shell` |
-| `ssh`、`log`、`img`、`host`、`keep`、`web`、`coder` 等 | 可解析时 `dispatch.RunPlugin`（遗留别名经 `ResolvePluginName` / `LegacyPluginNames`） |
+| `ssh`、`log`、`img`、`host`、`keep`、`ui`、`coder` 等 | 可解析时 `dispatch.RunPlugin`（遗留别名经 `ResolvePluginName` / `LegacyPluginNames`） |
 | 其他首词 | 未知命令 + `Try: ait agent`（含自由文本与单独 `--plain`） |
 
 ## 关键类型

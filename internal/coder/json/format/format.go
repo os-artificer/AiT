@@ -20,10 +20,12 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+
+	"github.com/os-artificer/AiT/internal/pkg/coderfail"
 )
 
 const (
-	invalidJSON = "invalid JSON"
+	invalidJSON = coderfail.InvalidJSON
 	jsonIndent  = "  "
 )
 

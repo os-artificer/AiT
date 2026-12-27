@@ -10,7 +10,7 @@
 - [`aitlog`](cmd/log) — 系统日志查看与搜索（Linux / macOS / Windows）。说明见 [ailog](docs/guide/ailog.md)（插件 `log`）。
 - [`aithost`](cmd/host) — 主机 CPU / 内存 / 磁盘 / 网络 / 进程监视。说明见 [aihost](docs/guide/aihost.md)（插件 `host`）。
 - [`aitkeep`](cmd/keep) — 进程监管（插件命令 `keep`；`GET /ping` 返回 `pong`）。说明见 [aitkeep](docs/guide/aitkeep.md)。
-- [`aitweb`](cmd/web) — 本机在线工具（插件命令 `web`；只监听回环 HTTP）。说明见 [aitweb](docs/guide/aitweb.md)。
+- [`aitui`](cmd/ui) — 本机 UI（插件命令 `ui`；只监听回环 HTTP）。说明见 [aitui](docs/guide/aitui.md)。
 - [`aitcoder`](cmd/coder) — 本机编码与格式化（插件命令 `coder`；Base2、Base8、Base16、Base32、Base64、Base64url、URL、JSON、YAML）。说明见 [aitcoder](docs/guide/aitcoder.md)。
 
 ## 能力概览
@@ -67,7 +67,7 @@ ait --help
 
 请确认 `$(go env GOPATH)/bin` 已加入 PATH。
 
-### 安装官方插件（`ssh`、`log`、`img`、`host`、`keep`、`web`、`coder`）
+### 安装官方插件（`ssh`、`log`、`img`、`host`、`keep`、`ui`、`coder`）
 
 有可用的 [GitHub Release](https://github.com/os-artificer/AiT/releases) 后，用裸 `ait` 或 `ait shell` 打开工具箱 REPL（Agent Loop 用 `ait agent`；未配置 AI 只影响该路径）：
 
@@ -95,7 +95,7 @@ make build
 ./bin/ait --help
 ```
 
-本地开发时，`make build` 还会产出 `bin/aitssh`、`bin/aitimg`、`bin/aitlog`、`bin/aithost`、`bin/aitkeep`、`bin/aitweb`、`bin/aitcoder`。若要在没有 Release 的情况下把插件装进 `bin/`，运行 `make install`。有 Release 之后，先运行 `ait shell`，再在 `ait>` 提示符下执行 `install`。见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+本地开发时，`make build` 还会产出 `bin/aitssh`、`bin/aitimg`、`bin/aitlog`、`bin/aithost`、`bin/aitkeep`、`bin/aitui`、`bin/aitcoder`。若要在没有 Release 的情况下把插件装进 `bin/`，运行 `make install`。有 Release 之后，先运行 `ait shell`，再在 `ait>` 提示符下执行 `install`。见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 文档
 
@@ -114,8 +114,8 @@ make build
 | aihost 使用说明 | [docs/guide/aihost.md](docs/guide/aihost.md) |
 | aitkeep 实现 | [docs/architecture/aitkeep.md](docs/architecture/aitkeep.md) |
 | aitkeep 使用说明 | [docs/guide/aitkeep.md](docs/guide/aitkeep.md) |
-| aitweb 实现 | [docs/architecture/aitweb.md](docs/architecture/aitweb.md) |
-| aitweb 使用说明 | [docs/guide/aitweb.md](docs/guide/aitweb.md) |
+| aitui 实现 | [docs/architecture/aitui.md](docs/architecture/aitui.md) |
+| aitui 使用说明 | [docs/guide/aitui.md](docs/guide/aitui.md) |
 | aitcoder 实现 | [docs/architecture/aitcoder.md](docs/architecture/aitcoder.md) |
 | aitcoder 使用说明 | [docs/guide/aitcoder.md](docs/guide/aitcoder.md) |
 | Python E2E 测试 | [tests/README.md](tests/README.md) |

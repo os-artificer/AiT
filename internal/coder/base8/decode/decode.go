@@ -16,10 +16,14 @@
 
 package decode
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/os-artificer/AiT/internal/pkg/coderfail"
+)
 
 const (
-	invalidBase8  = "invalid Base8"
+	invalidBase8  = coderfail.InvalidBase8
 	digitsPerByte = 3
 )
 

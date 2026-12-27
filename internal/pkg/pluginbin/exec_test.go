@@ -17,14 +17,29 @@
 package pluginbin_test
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"io"
+	"os"
 	"testing"
 
 	"github.com/os-artificer/AiT/internal/pkg/pluginbin"
 	"github.com/os-artificer/AiT/internal/pkg/toolname"
 )
+
+const (
+	captureHelperEnv = "AITUI_PLUGINBIN_CAPTURE_HELPER"
+	captureHelperOut = "pluginbin-captured-ok"
+)
+
+func TestHelperCaptureProcess(t *testing.T) {
+	if os.Getenv(captureHelperEnv) != "1" {
+		return
+	}
+	_, _ = os.Stdout.WriteString(captureHelperOut)
+	os.Exit(0)
+}
 
 func TestExecPath_ForwardsPluginCMD(t *testing.T) {
 	t.Cleanup(func() { pluginbin.SetRunner(nil) })
@@ -70,6 +85,24 @@ func TestExecPath_RunnerError(t *testing.T) {
 	pluginbin.SetRunner(func(context.Context, string, []string, string) error { return want })
 	if err := pluginbin.ExecPath(context.Background(), "p", []string{"p"}, "", nil, nil, nil); !errors.Is(err, want) {
 		t.Fatalf("err = %v", err)
+	}
+}
+
+func TestExecCaptured_IgnoresRunner(t *testing.T) {
+	t.Cleanup(func() { pluginbin.SetRunner(nil) })
+	t.Setenv(captureHelperEnv, "1")
+	pluginbin.SetRunner(func(context.Context, string, []string, string) error {
+		t.Fatal("runner must not be used")
+		return nil
+	})
+	var stdout bytes.Buffer
+	argv := []string{os.Args[0], "-test.run=^TestHelperCaptureProcess$"}
+	err := pluginbin.ExecCaptured(context.Background(), os.Args[0], argv, "", nil, &stdout, io.Discard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stdout.String() != captureHelperOut {
+		t.Fatalf("stdout=%q", stdout.String())
 	}
 }
 

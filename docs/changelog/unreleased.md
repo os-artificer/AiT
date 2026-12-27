@@ -33,19 +33,24 @@
 - 【Changed】`aitcoder base64url` 帮助写明这是 URL 安全 Base64，示例改为带 `-` / `_` 的 URL 文本。
 - 【Changed】`aitcoder` 的 `base2` / `bin`、`base8` / `oct`、`base16` / `hex` decode 接受 `0b`、`0o`、`0x` 前缀。
 
-## aitweb
+## aitui
 
-- 【Changed】`aitweb` 顶部工具列表只保留 `coder`。下面列出 `coder` 的能力，并使用专用表单。
-- 【Changed】`aitweb` 侧栏的下拉框、分组标题和能力项共用同一条左边线。`Tool` 比这条线靠左 3 个字符。侧栏不再显示 `Loopback`。
-- 【Changed】`aitweb` 运行失败时只显示可读错误，不再把底层命令的 Try 说明或 plugin 失败原文贴到页面上。
-- 【Changed】`aitweb` 的 `base2` / `bin`、`base8` / `oct`、`base16` / `hex` decode 接受 `0b`、`0o`、`0x` 前缀，例如 `0xfa`。
-- 【Changed】`aitweb` 侧栏下拉框左边与 `Tool` 的 `T` 对齐，并比能力列表宽 3 个字符。
-- 【Changed】`aitweb` 侧栏能力名称比下拉框左边靠右 2 个字符。
-- 【Changed】`aitweb` 侧栏能力列表超出高度时出现滚动条。
-- 【Changed】`aitweb` 侧栏能力按常用程度排列，越常用越靠前。
-- 【Added】`aitweb serve` 在回环地址提供 Web 页面和 JSON API，作为 AiT 命令的交互入口。
-- 【Changed】`aitweb` 不再内置 `time.convert`、`json.format`、`codec.base64`、`hash.sha256`。目录改为发现已安装的 `coder`，页面把输入和旗标交给对应 coder 操作，并格式化显示 stdout / stderr。
-- 【Changed】安装 `coder` 后，重启 `aitweb serve` 即可出现在目录中，不必改 `aitweb` 已有登记代码。
+- 【Changed】`aitui` 侧栏能力列表改用浏览器原生滚动条。
+- 【Changed】本机 UI 二进制更名为 `aitui`，插件命令改为 `ui`。
+- 【Changed】`aitui` 顶部工具列表只保留 `coder`。下面列出 `coder` 的能力，并使用专用表单。
+- 【Changed】`aitui` 侧栏的下拉框、分组标题和能力项共用同一条左边线。`Tool` 比这条线靠左 3 个字符。侧栏不再显示 `Loopback`。
+- 【Changed】`aitui` 运行失败时只显示可读错误，不再把底层命令的 Try 说明或 plugin 失败原文贴到页面上。
+- 【Changed】`aitui` 的 `base2` / `bin`、`base8` / `oct`、`base16` / `hex` decode 接受 `0b`、`0o`、`0x` 前缀，例如 `0xfa`。
+- 【Changed】`aitui` 侧栏下拉框左边与 `Tool` 的 `T` 对齐，并比能力列表宽 3 个字符。
+- 【Changed】`aitui` 侧栏能力名称比下拉框左边靠右 2 个字符。
+- 【Changed】`aitui` 侧栏能力列表超出高度时出现滚动条。
+- 【Changed】`aitui` 侧栏能力按常用程度排列，越常用越靠前。
+- 【Fixed】从 `ait>` 启动 `ui serve` 后，页面仍能拿到 coder 输出。
+- 【Changed】`aitui` decode 失败时区分输入不合法和这次没跑成。
+- 【Changed】`aitui serve` 处理 `SIGTERM`，并限制请求读写与空闲连接时间。
+- 【Added】`aitui serve` 在回环地址提供 UI 页面和 JSON API，作为 AiT 命令的交互入口。
+- 【Changed】`aitui` 不再内置 `time.convert`、`json.format`、`codec.base64`、`hash.sha256`。目录改为发现已安装的 `coder`，页面把输入和旗标交给对应 coder 操作，并格式化显示 stdout / stderr。
+- 【Changed】安装 `coder` 后，重启 `aitui serve` 即可出现在目录中，不必改 `aitui` 已有登记代码。
 
 ## aitkeep
 

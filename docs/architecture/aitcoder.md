@@ -2,7 +2,7 @@
 
 ## 定位
 
-`aitcoder` 是本机编码与格式化 CLI。编码逻辑留在 `internal/coder`。`aitweb` 不导入该包，只通过插件发现调用 `aitcoder`。
+`aitcoder` 是本机编码与格式化 CLI。编码逻辑留在 `internal/coder`。`aitui` 不导入该包，只通过插件发现调用 `aitcoder`。
 
 ## 包分层
 
@@ -25,10 +25,10 @@ cmd/coder/main.go
        → internal/coder/url（subregistry、encode、decode）
        → internal/coder/json（subregistry、format）
        → internal/coder/yaml（subregistry、format）
-       → helpdoc / errhint / aitplugin / toolname / terminal
+       → helpdoc / errhint / aitplugin / toolname / terminal / coderfail
 ```
 
-导入方向：`cmd/coder` → `internal/coder` → `internal/pkg/*`。`internal/coder` 不得导入 `internal/web`、`internal/ait` 或其他产品包。`internal/web` 与 `internal/ait` 不得导入 `internal/coder`。
+导入方向：`cmd/coder` → `internal/coder` → `internal/pkg/*`。`internal/coder` 不得导入 `internal/ui`、`internal/ait` 或其他产品包。`internal/ui` 与 `internal/ait` 不得导入 `internal/coder`。
 
 插件命令名是 `coder`（`toolname.Coder`）。二进制名是 `aitcoder`（`toolname.AITCoder`）。官方发现使用内嵌 manifest：`internal/pkg/aitplugin/manifests/aitcoder/plugin.json`。
 
@@ -48,7 +48,7 @@ cmd/coder/main.go
 
 ## 开闭
 
-新增一种格式时：新建 `internal/coder/<format>/`、`<format>/subregistry`、`<format>/registry/all` 及嵌套子命令包；在该包 `init` 里 `registry.Register`；在 `internal/coder/registry/all/imports.go` blank-import；嵌套子命令在 `<format>/registry/all/imports.go` blank-import。挂载走 `internal/coder/new_root.go` 的 `registry.AttachRoot`，不改已有格式包，不改 `aitweb`。
+新增一种格式时：新建 `internal/coder/<format>/`、`<format>/subregistry`、`<format>/registry/all` 及嵌套子命令包；在该包 `init` 里 `registry.Register`；在 `internal/coder/registry/all/imports.go` blank-import；嵌套子命令在 `<format>/registry/all/imports.go` blank-import。挂载走 `internal/coder/new_root.go` 的 `registry.AttachRoot`，不改已有格式包，不改 `aitui`。
 
 别名命令同样各自注册顶层名，并自建 Cobra 命令树。`bin` / `oct` / `hex` 的 encode / decode 分别调用 `base2` / `base8` / `base16` 的 `Encode` / `Decode`。禁止把主命令的同一个 `*cobra.Command` 再挂到别名父命令下。主命令包不导入别名包。`execute_writers.go` 在进 Cobra 前检查 `registry.IsRegistered`，因此别名必须各自注册。用别名调用时，`--help` 与 Try 使用该别名。
 

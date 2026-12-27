@@ -55,7 +55,7 @@ Agent 完成实现后须实际运行上述命令；失败须修复后再交付�
 | OA6 | 远程 Capture | `TestOpsAI_RemoteCapture` |
 | OA7 | `DynamicRemote.SetLocal` API；connect teardown 关 Client | `TestDynamicRemote_SetLocal`（agentcore）；connect Run 测例 |
 | OA8 | ops system prompt | `TestSystemPrompt_OpsDomain` |
-| OA9 | OfficialPluginNames 含 `ssh`、`log`、`img`、`host`、`keep`、`web`、`coder` | `TestOfficialPluginNames_ManifestsAligned` |
+| OA9 | OfficialPluginNames 含 `ssh`、`log`、`img`、`host`、`keep`、`ui`、`coder` | `TestOfficialPluginNames_ManifestsAligned` |
 | OA10 | Tab：`ag`→`agent`；`ho`→`host` | `TestCompleteFirstToken_AgentPrefix`、`TestCompleteFirstToken_HoToHost` |
 | OA11 | test-cross 含 cmd/ait | merge gate |
 | OA12 | agentcore 不 import 产品包（v4） | `TestAgentcore_NoProductImports`（= AC-V4-1） |
@@ -1176,7 +1176,7 @@ aitssh hostA                    # 无 --save
 | FB* | `ailog` 无外部工具时 builtin 兜底 | `TestResolver_BuiltinNoLookPath`、`TestFileSource_Builtin`、`TestBuildJournalctlArgs` |
 | BI* | `internal/pkg/buildinfo` 三工具 version 共用 | `TestFormat_LdflagsWin`、`TestShort_DevFallback` |
 | KP* | `aitkeep` 常驻与资源限制 | `TestPing_PongAndNotFound`、`TestDecide_MemoryDoesNotThrottle`、`TestWatch_BudgetAndStableReset`、`TestReconcile_StaleGenerationKeepsRunning`、`TestCLI_Manifest` |
-| WT* | `aitweb` 本机 Web 入口 | `TestValidateListen_LoopbackOnly`、`TestGuard_HostAndOrigin`、`TestRun_JSONContentType`、`TestRegisterAll_DiscoveredPlugins`、`TestCLI_HelpExamplesFooter`、`TestRun_PassesArgsAndStdin` |
+| WT* | `aitui` 本机 UI 入口 | `TestValidateListen_LoopbackOnly`、`TestGuard_HostAndOrigin`、`TestRun_JSONContentType`、`TestRegisterAll_DiscoveredPlugins`、`TestCLI_HelpExamplesFooter`、`TestRun_PassesArgsAndStdin`、`TestCLI_ServeSIGTERM` |
 | CD* | `aitcoder` 本机编码与格式化 | `TestCLI_HelpExamplesFooter`、`TestCLI_Manifest`、`TestCLI_Base64RoundTrip`、`TestCLI_Base2RoundTrip`、`TestCLI_Base8RoundTrip`、`TestCLI_AliasMatchesPrimary`、`TestCLI_Base16RoundTrip`、`TestCLI_Base32RoundTrip`、`TestCLI_Base64URLRoundTrip`、`TestCLI_JSONPrettyAndMinify`、`TestCLI_YAMLFormat`、`TestCLI_InvalidInput`、`TestCLI_UnknownNestedCommand`、`TestCLI_TTYRejectsMissingArg`、`TestCLI_PipeStdin`、`TestOfficialPluginNames_ManifestsAligned` |
 | AG* | Agent Loop / agentcore（替代 A20–A22；含 AG-7…13 安全门） | `TestExecuteWriters_AgentRoutesLoop`、`TestPolicy_*`、`TestClassify_Chained*`、`TestRunBoundedCapture_*`、`TestWaitContinueOrExit_*`、`TestSetGetKey_AgentCommandTimeout` |
 | AT49 / AT57 | `ait agent`→Loop；顶层自由文本/`--plain`→errhint | `TestExecuteWriters_AgentRoutesLoop`、`TestRoute_UnknownFirstToken`、`TestExecuteWriters_FreeFormUnknown` |
@@ -1217,7 +1217,7 @@ aitssh hostA                    # 无 --save
 | KP7 | manifest 含 `"binary": "aitkeep"`；官方插件名含 `keep`；release stub 含 `aitkeep` 且可安装 | `TestCLI_Manifest`、`TestDiscover_OnceCached`、`TestPlanInstall_AllOfficial`、`TestWriteBundleTree_IncludesKeep`、`TestExecute_InstallKeep` |
 | KP8 | `add`/`remove` 读写 yaml；非法名字 `ErrBadName`；调和不重启未变更 unit；过期代际不能把新 unit 写成 stopped | `TestCLI_AddRemove`、`TestUpsert_RoundTrip`、`TestReconcile_LeavesUnchanged`、`TestReconcile_StaleGenerationKeepsRunning` |
 
-### WT* 明细（`aitweb` / 包 `aiweb`）
+### WT* 明细（`aitui` / 包 `aiui`）
 
 | ID | 验收行为 | 自动化测试 |
 |----|----------|------------|
@@ -1229,18 +1229,23 @@ aitssh hostA                    # 无 --save
 | WT2e | 启动日志打印的 URL 与实际 bind 地址一致 | `TestServe_PrintsBoundURL` |
 | WT3 | 目录 API 只返回已注册能力；这一期只登记 `coder`，并展开为专用能力 | `TestAPI_ListAndUnknown`、`TestRegisterAll_DiscoveredPlugins` |
 | WT4 | 未注册命令 ID 被拒绝 | `TestAPI_ListAndUnknown` |
-| WT5 | `syscmd` 拒绝白名单外二进制；产品白名单为空 | `TestRun_ProductWhitelistEmpty` |
-| WT5b | `aitrun` 拒绝 `web` 自身或未发现插件 | `TestRun_RejectsWebAndMissing` |
-| WT5c | 已注册工具的 Kind 只能是三类；重复 ID 注册失败 | `TestRegistry_RejectsDuplicateAndBadKind` |
-| WT5d | `aitrun` 把页面参数和 stdin 传给插件；`syscmd` 仍使用空 stdin | `TestRun_PassesArgsAndStdin`、`TestRun_EmptyStdin` |
+| WT5 | `aitrun` 只允许 `coder` | `TestAllowed_CoderOnly`、`TestRun_RejectsUIAndMissing` |
+| WT5b | `aitrun` 拒绝 `ui` 自身或未发现插件 | `TestRun_RejectsUIAndMissing` |
+| WT5c | 已注册工具的 Kind 只能是 `external_ait`；重复 ID 注册失败 | `TestRegistry_RejectsDuplicateAndBadKind` |
+| WT5d | `aitrun` 把页面参数和 stdin 传给 coder | `TestRun_PassesArgsAndStdin` |
 | WT5e | 外部执行输出超过上限时被截断 | `TestRun_TruncatesOutput` |
-| WT6 | 页面参数按引号规则拆分；未闭合引号被拒绝 | `TestParseArgLine_QuotedAndEmpty`、`TestRun_RejectsUnclosedQuote` |
-| WT9 | 共用壳能列出 coder 操作，并用 JSON 提交一次运行 | `TestUI_CatalogAndToolPage`、`TestAPI_ListAndUnknown` |
+| WT6 | JSON 请求体拒绝尾随内容；超过上限返回 413 | `TestRun_RejectsTrailingJSONAndLargeBody` |
+| WT9 | 共用壳能列出 coder 操作，并用 JSON 提交一次运行。目录失败、目录 JSON 无法解析、以及 Run 进行中再次提交，页面分别给出失败提示且只发出一次运行请求 | `TestUI_CatalogAndToolPage`、`TestAPI_ListAndUnknown`、`TestUI_PageFailurePaths` |
 | WT10 | 发现 `coder` 后登记专用能力；不必改 HTTP 路由表。未发现 `coder` 时目录为空 | `TestRegisterAll_DiscoveredPlugins`、`TestRegisterAll_MissingCoder` |
-| WT11 | `cmd/web/main.go` 调用 `appinit.MustInit` | `TestAppinit_MainsCallMustInit` |
-| WT12 | Agent `ExecToolbox` 仍拒绝 `web`；`ClassifyToolbox("web serve")` 不是 Read | `TestExecToolbox_RejectsWeb`、`TestClassify_ToolboxRead` |
-| WT13 | `aitweb --help` 与 `aitweb serve --help` 含 `Usage:`、`Examples:` 与 help 尾注 | `TestCLI_HelpExamplesFooter` |
-| WT14 | 运行失败时只返回可读错误，不回显底层命令的 Try 说明或 plugin 失败原文 | `TestRun_HidesCLIError`、`TestRun_EmptyInputMessage` |
+| WT11 | `cmd/ui/main.go` 调用 `appinit.MustInit` | `TestAppinit_MainsCallMustInit` |
+| WT12 | Agent `ExecToolbox` 仍拒绝 `ui`；`ClassifyToolbox("ui serve")` 不是 Read | `TestExecToolbox_RejectsUI`、`TestClassify_ToolboxRead` |
+| WT13 | `aitui --help` 与 `aitui serve --help` 含 `Usage:`、`Examples:` 与 help 尾注 | `TestCLI_HelpExamplesFooter` |
+| WT14 | 运行失败时只返回可读错误，不回显底层命令的 Try 说明或 plugin 失败原文。真实 `aitcoder` 的非法 Base64 也显示格式错误 | `TestRun_HidesCLIError`、`TestRun_EmptyInputMessage`、`TestRun_RealCoderInvalidBase64` |
+| WT15 | 即使进程里已有 TTY runner，UI 捕获仍拿到 coder 输出 | `TestRun_CapturesDespiteTTYRunner`、`TestExecCaptured_IgnoresRunner` |
+| WT16 | `serve` 收到 `SIGTERM` 后退出；HTTP 服务设置读写和空闲超时 | `TestCLI_ServeSIGTERM`、`TestHTTPServer_Timeouts` |
+| WT17 | decode 执行失败不显示成输入不合法 | `TestRun_DecodeCrashIsNotInvalidInput` |
+| WT18 | 截断落在多字节字符中间时，合法 UTF-8 仍按文本返回 | `TestWriter_TruncatesAndKeepsUTF8` |
+| WT19 | 真实 `aitcoder` 经页面适配器完成一次 JSON format | `TestRun_RealCoderJSONFormat` |
 
 ### CD* 明细（`aitcoder` / 包 `aicoder`）
 
@@ -1255,7 +1260,7 @@ aitssh hostA                    # 无 --save
 | CD7 | 非法 Base2 / Base8 / Base16 / Base32 / Base64 / Base64url / URL / JSON / YAML 返回 errhint，不写半截结果。`base2` 拒绝缺位宽；`base8` 拒绝 `77` 与 `400`；`hex` / `base16` 拒绝不带 `0x` 前缀的内部空格；`base64url` 拒绝 `/`；`base32` 拒绝小写或缺 padding。`url decode` 拒绝 `%`、`%2`、`%GG`；`url encode --form --keep-reserved` 报错 | `TestCLI_InvalidInput` |
 | CD8 | 无位置参数且 stdin 是 TTY 时拒绝；缺输入说明含 argument 与 pipe/redirect | `TestCLI_TTYRejectsMissingArg`、`TestRead_TTYRejects` |
 | CD9 | 无位置参数且 stdin 为管道时读取 stdin | `TestCLI_PipeStdin`、`TestRead_PipeStdin` |
-| CD10 | `internal/web` 与 `internal/ait` 不导入 `internal/coder`；`internal/coder` 不导入产品包 | `TestWeb_NoProductAppImports`、`TestAit_NoDirectAppImports`、`TestCoder_NoProductAppImports` |
+| CD10 | `internal/ui` 与 `internal/ait` 不导入 `internal/coder`；`internal/coder` 不导入产品包 | `TestUI_NoProductAppImports`、`TestAit_NoDirectAppImports`、`TestCoder_NoProductAppImports` |
 | CD11 | Agent `ExecToolbox` 仍拒绝 `coder` | `TestExecToolbox_RejectsCoder` |
 | CD12 | `cmd/coder/main.go` 调用 `appinit.MustInit` | `TestAppinit_MainsCallMustInit` |
 | CD13 | `base16` / `base32` / `base64url` encode 后再 decode 得到原文 | `TestCLI_Base16RoundTrip`、`TestCLI_Base32RoundTrip`、`TestCLI_Base64URLRoundTrip` |

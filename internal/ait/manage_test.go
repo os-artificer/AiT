@@ -90,8 +90,8 @@ func TestWriteManageHelp_Install(t *testing.T) {
 	if !strings.Contains(help, "keep") {
 		t.Fatalf("install help must list keep: %q", help)
 	}
-	if !strings.Contains(help, "web") {
-		t.Fatalf("install help must list web: %q", help)
+	if !strings.Contains(help, "keep, ui, coder") {
+		t.Fatalf("install help must list ui: %q", help)
 	}
 	if !strings.Contains(help, "coder") {
 		t.Fatalf("install help must list coder: %q", help)

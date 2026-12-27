@@ -19,9 +19,11 @@ package decode
 import (
 	"encoding/hex"
 	"fmt"
+
+	"github.com/os-artificer/AiT/internal/pkg/coderfail"
 )
 
-const invalidBase16 = "invalid Base16"
+const invalidBase16 = coderfail.InvalidBase16
 
 // Decode returns the raw bytes for Base16 input.
 // data may include surrounding whitespace and an optional 0x or 0X prefix.

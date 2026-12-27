@@ -16,10 +16,12 @@
 
 package input
 
+import "github.com/os-artificer/AiT/internal/pkg/coderfail"
+
 const (
-	emptyInputMsg      = "empty input"
+	emptyInputMsg      = coderfail.EmptyInput
 	emptyInputExplain  = "Pass text as an argument, or from a pipe or redirect."
-	ttyInputMsg        = "missing input"
+	ttyInputMsg        = coderfail.MissingInput
 	ttyInputExplain    = "stdin is a terminal; pass text as an argument, or from a pipe or redirect."
 	tooManyArgsMsg     = "too many arguments"
 	tooManyArgsExplain = "Pass at most one text argument."

@@ -44,8 +44,8 @@ func TestClassify_ToolboxRead(t *testing.T) {
 		{"aihost snapshot", Read},
 		{"aissh session --list", Read},
 		{"unknownbin foo", Low},
-		{"web serve", Interactive},
-		{"aitweb serve --listen 127.0.0.1:8765", Interactive},
+		{"ui serve", Interactive},
+		{"aitui serve --listen 127.0.0.1:8765", Interactive},
 	}
 	for _, tc := range cases {
 		got := ClassifyToolbox(tc.line)

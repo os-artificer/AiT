@@ -31,8 +31,8 @@ const (
 	Host = "host"
 	// Keep is the ait keepalive plugin command name.
 	Keep = "keep"
-	// Web is the ait online-tools plugin command name.
-	Web = "web"
+	// UI is the ait UI plugin command name.
+	UI = "ui"
 	// Coder is the ait encoding plugin command name.
 	Coder = "coder"
 
@@ -49,8 +49,8 @@ const (
 	AITHost = "aithost"
 	// AITKeep is the shipped keepalive binary basename.
 	AITKeep = "aitkeep"
-	// AITWeb is the shipped online-tools binary basename.
-	AITWeb = "aitweb"
+	// AITUI is the shipped UI binary basename.
+	AITUI = "aitui"
 	// AITCoder is the shipped encoding binary basename.
 	AITCoder = "aitcoder"
 
@@ -115,9 +115,9 @@ func KeepCLI(subcmd string) string {
 	return PluginCLI(AITKeep, Keep, subcmd)
 }
 
-// WebCLI returns the user-visible online-tools prefix: "aitweb" or "web" when dispatched via ait, plus optional subcmd.
-func WebCLI(subcmd string) string {
-	return PluginCLI(AITWeb, Web, subcmd)
+// UICLI returns the user-visible UI prefix: "aitui" or "ui" when dispatched via ait, plus optional subcmd.
+func UICLI(subcmd string) string {
+	return PluginCLI(AITUI, UI, subcmd)
 }
 
 // CoderCLI returns the user-visible encoding prefix: "aitcoder" or "coder" when dispatched via ait, plus optional subcmd.

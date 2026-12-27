@@ -2,7 +2,7 @@
 
 依赖外部环境（sshd、OpenAI chat、Ollama `/api/tags`、Nominatim）的验收，用仓内回环 mock：不需要真实主机、API key 或个人基建。
 
-`ait shell` 的 `install` 另有 Releases mock：[`mock/testrelease`](../../mock/testrelease)、[`mock/aitrelease-mock`](../../mock/aitrelease-mock)（含 `aitkeep` / `plugins/keep`、`aitweb` / `plugins/web`、`aitcoder` / `plugins/coder`；Windows 资源出 zip）。下文覆盖 SSH/SFTP 与 HTTP。
+`ait shell` 的 `install` 另有 Releases mock：[`mock/testrelease`](../../mock/testrelease)、[`mock/aitrelease-mock`](../../mock/aitrelease-mock)（含 `aitkeep` / `plugins/keep`、`aitui` / `plugins/ui`、`aitcoder` / `plugins/coder`；Windows 资源出 zip）。下文覆盖 SSH/SFTP 与 HTTP。
 
 ## 包
 
