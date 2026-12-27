@@ -28,7 +28,7 @@ const (
 	// Name is the top-level subcommand name.
 	Name = "base64url"
 
-	parentShort = "Encode or decode Base64url text"
+	parentShort = "Encode or decode URL-safe Base64 text"
 )
 
 // New builds the aitcoder base64url cobra command tree.

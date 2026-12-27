@@ -24,7 +24,7 @@ import (
 )
 
 const (
-	encodeIntro      = "Encode text as Base64url and write it with a trailing newline."
+	encodeIntro      = "Encode text as URL-safe Base64 and write it with a trailing newline."
 	encodeInputIntro = "Pass text as an argument, or from a pipe or redirect. Output goes to stdout."
 	encodeUsage      = "base64url encode [text]"
 	encodeArgsHelp   = "  [text]    text to encode; omit to read a pipe or redirect\n"

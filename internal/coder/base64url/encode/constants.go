@@ -18,7 +18,7 @@ package encode
 
 const (
 	cmdPath        = "base64url encode"
-	exampleHello   = "base64url encode hello?"
-	pipeEchoHello  = "echo 'hello?' | "
+	exampleHello   = "base64url encode 'https://example.com/?q=hello world'"
+	pipeEchoHello  = "echo 'https://example.com/?q=hello world' | "
 	stdinNotesFile = " < notes.txt"
 )

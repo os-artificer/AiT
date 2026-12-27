@@ -26,7 +26,7 @@ const (
 	// Name is the nested subcommand name.
 	Name = "encode"
 
-	cmdShort = "Encode text as Base64url"
+	cmdShort = "Encode text as URL-safe Base64"
 	cmdUse   = Name + " [text]"
 )
 

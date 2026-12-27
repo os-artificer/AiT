@@ -25,7 +25,7 @@ import (
 )
 
 const (
-	topLevelShort = "encode or decode Base64url text"
+	topLevelShort = "encode or decode URL-safe Base64 text"
 	topLevelOrder = 12
 )
 

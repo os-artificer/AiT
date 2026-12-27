@@ -28,6 +28,9 @@
 - 【Fixed】叶子命令拒绝未知的 `--` 旗标。`--` 之后的字面量 `--` 可作为输入。`json format --minify=true` 输出紧凑 JSON。`version` 后的多余参数首行改为 `too many arguments`。
 - 【Changed】`aitcoder` 帮助和缺输入说明写明可用命令行参数或管道/重定向，结果写 stdout；根帮助和 `base64 --help` 补上 decode 与 `< file` 示例。
 - 【Added】`aitcoder` 提供 `base16`、`base32`、`base64url` 的 `encode` / `decode`。输入规则与现有 `base64` 相同；decode 按原始字节输出。
+- 【Added】`aitcoder` 提供 `base2`、`base8` 的 `encode` / `decode`，以及别名 `bin`、`oct`、`hex`。`base2` / `base8` encode 按字节输出带空格文本；decode 去掉空白后还原原始字节。`hex` 与 `base16` 一样输出紧凑 hex。
+- 【Added】`aitcoder` 提供 `url encode` / `url decode`。默认按 RFC 3986 编码组件数据；`--keep-reserved` 保留 URI 分隔符；`--form` 编码单个表单字段。decode 按原始字节输出。
+- 【Changed】`aitcoder base64url` 帮助写明这是 URL 安全 Base64，示例改为带 `-` / `_` 的 URL 文本。
 
 ## aitweb
 

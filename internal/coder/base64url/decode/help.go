@@ -24,10 +24,10 @@ import (
 )
 
 const (
-	decodeIntro      = "Decode Base64url and write the original bytes with no extra newline."
+	decodeIntro      = "Decode URL-safe Base64 and write the original bytes with no extra newline."
 	decodeInputIntro = "Pass text as an argument, or from a pipe or redirect. Output goes to stdout."
 	decodeUsage      = "base64url decode [text]"
-	decodeArgsHelp   = "  [text]    Base64url text to decode; omit to read a pipe or redirect\n"
+	decodeArgsHelp   = "  [text]    URL-safe Base64 text to decode; omit to read a pipe or redirect\n"
 )
 
 // WriteHelp prints aitcoder base64url decode --help to w.

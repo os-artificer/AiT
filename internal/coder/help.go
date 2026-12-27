@@ -38,6 +38,14 @@ func WriteRootHelp(w io.Writer) error {
 		return err
 	}
 	if err := b.WriteExamples(
+		toolname.CoderCLI(exampleBase2Encode),
+		toolname.CoderCLI(exampleBase2Decode),
+		toolname.CoderCLI(exampleBinEncode),
+		toolname.CoderCLI(exampleBase8Encode),
+		toolname.CoderCLI(exampleBase8Decode),
+		toolname.CoderCLI(exampleOctEncode),
+		toolname.CoderCLI(exampleHexEncode),
+		toolname.CoderCLI(exampleHexDecode),
 		toolname.CoderCLI(exampleBase16Encode),
 		toolname.CoderCLI(exampleBase16Decode),
 		toolname.CoderCLI(exampleBase32Encode),
@@ -50,6 +58,8 @@ func WriteRootHelp(w io.Writer) error {
 		toolname.CoderCLI(exampleDecodeCmd)+stdinEncodedFile,
 		toolname.CoderCLI(exampleBase64urlEnc),
 		toolname.CoderCLI(exampleBase64urlDec),
+		toolname.CoderCLI(exampleURLEncode),
+		toolname.CoderCLI(exampleURLDecode),
 		toolname.CoderCLI(exampleJSONMinify)+exampleJSONArg,
 		pipeJSON+toolname.CoderCLI(exampleJSONFormat),
 		toolname.CoderCLI(exampleJSONFormat)+stdinJSONFile,

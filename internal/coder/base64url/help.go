@@ -26,11 +26,12 @@ import (
 )
 
 const (
-	base64urlIntro  = "Encode or decode Base64url. Pass text as an argument, or from a pipe or redirect. Output goes to stdout."
-	exampleEncode   = "base64url encode hello?"
-	exampleDecode   = "base64url decode aGVsbG8_"
-	pipeEncode      = "echo 'hello?' | "
-	pipeDecode      = "echo aGVsbG8_ | "
+	base64urlIntro  = "Encode or decode URL-safe Base64. The alphabet uses - and _ in place of + and /."
+	base64urlInput  = "Pass text as an argument, or from a pipe or redirect. Output goes to stdout."
+	exampleEncode   = "base64url encode 'https://example.com/?q=hello world'"
+	exampleDecode   = "base64url decode aHR0cHM6Ly9leGFtcGxlLmNvbS8_cT1oZWxsbyB3b3JsZA=="
+	pipeEncode      = "echo 'https://example.com/?q=hello world' | "
+	pipeDecode      = "echo aHR0cHM6Ly9leGFtcGxlLmNvbS8_cT1oZWxsbyB3b3JsZA== | "
 	encodePath      = "base64url encode"
 	decodePath      = "base64url decode"
 	stdinNotesFile  = " < notes.txt"
@@ -42,7 +43,7 @@ const (
 // w receives the help body. Returns a write error from the underlying writer.
 func WriteHelp(w io.Writer) error {
 	b := pkghelpdoc.NewBody(w)
-	if err := b.WriteIntro(base64urlIntro); err != nil {
+	if err := b.WriteIntro(base64urlIntro, base64urlInput); err != nil {
 		return err
 	}
 	if err := b.WriteUsage(toolname.CoderCLI(Name + parentHelpUsage)); err != nil {

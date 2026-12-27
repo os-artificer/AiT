@@ -23,7 +23,7 @@ import (
 )
 
 const (
-	nestedShort = "encode text as Base64url"
+	nestedShort = "encode text as URL-safe Base64"
 	nestedOrder = 10
 )
 

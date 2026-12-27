@@ -23,7 +23,7 @@ import (
 )
 
 const (
-	nestedShort = "decode Base64url to raw bytes"
+	nestedShort = "decode URL-safe Base64 to raw bytes"
 	nestedOrder = 20
 )
 

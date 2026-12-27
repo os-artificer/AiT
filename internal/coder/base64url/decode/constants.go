@@ -18,7 +18,7 @@ package decode
 
 const (
 	cmdPath         = "base64url decode"
-	exampleEncoded  = "base64url decode aGVsbG8_"
-	pipeEchoEncoded = "echo aGVsbG8_ | "
+	exampleEncoded  = "base64url decode aHR0cHM6Ly9leGFtcGxlLmNvbS8_cT1oZWxsbyB3b3JsZA=="
+	pipeEchoEncoded = "echo aHR0cHM6Ly9leGFtcGxlLmNvbS8_cT1oZWxsbyB3b3JsZA== | "
 	stdinEncoded    = " < encoded.txt"
 )

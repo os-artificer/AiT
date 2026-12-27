@@ -18,7 +18,7 @@
 | [aihost](guide/aihost.md) | 主机监视 |
 | [aitkeep](guide/aitkeep.md) | 进程监管 |
 | [aitweb](guide/aitweb.md) | 本机 Web 入口，调用 AiT 命令 |
-| [aitcoder](guide/aitcoder.md) | Base16、Base32、Base64、Base64url、JSON、YAML 编码与格式化 |
+| [aitcoder](guide/aitcoder.md) | Base2、Base8、Base16、Base32、Base64、Base64url、URL、JSON、YAML 编码与格式化 |
 
 ## 变更记录
 

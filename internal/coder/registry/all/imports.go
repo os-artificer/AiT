@@ -19,10 +19,16 @@ package all
 
 import (
 	_ "github.com/os-artificer/AiT/internal/coder/base16"
+	_ "github.com/os-artificer/AiT/internal/coder/base2"
 	_ "github.com/os-artificer/AiT/internal/coder/base32"
 	_ "github.com/os-artificer/AiT/internal/coder/base64"
 	_ "github.com/os-artificer/AiT/internal/coder/base64url"
+	_ "github.com/os-artificer/AiT/internal/coder/base8"
+	_ "github.com/os-artificer/AiT/internal/coder/bin"
+	_ "github.com/os-artificer/AiT/internal/coder/hex"
 	_ "github.com/os-artificer/AiT/internal/coder/json"
+	_ "github.com/os-artificer/AiT/internal/coder/oct"
+	_ "github.com/os-artificer/AiT/internal/coder/url"
 	_ "github.com/os-artificer/AiT/internal/coder/version"
 	_ "github.com/os-artificer/AiT/internal/coder/yaml"
 )

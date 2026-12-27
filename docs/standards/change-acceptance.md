@@ -1177,7 +1177,7 @@ aitssh hostA                    # 无 --save
 | BI* | `internal/pkg/buildinfo` 三工具 version 共用 | `TestFormat_LdflagsWin`、`TestShort_DevFallback` |
 | KP* | `aitkeep` 常驻与资源限制 | `TestPing_PongAndNotFound`、`TestDecide_MemoryDoesNotThrottle`、`TestWatch_BudgetAndStableReset`、`TestReconcile_StaleGenerationKeepsRunning`、`TestCLI_Manifest` |
 | WT* | `aitweb` 本机 Web 入口 | `TestValidateListen_LoopbackOnly`、`TestGuard_HostAndOrigin`、`TestRun_JSONContentType`、`TestRegisterAll_DiscoveredPlugins`、`TestCLI_HelpExamplesFooter`、`TestRun_PassesArgsAndStdin` |
-| CD* | `aitcoder` 本机编码与格式化 | `TestCLI_HelpExamplesFooter`、`TestCLI_Manifest`、`TestCLI_Base64RoundTrip`、`TestCLI_Base16RoundTrip`、`TestCLI_Base32RoundTrip`、`TestCLI_Base64URLRoundTrip`、`TestCLI_JSONPrettyAndMinify`、`TestCLI_YAMLFormat`、`TestCLI_InvalidInput`、`TestCLI_UnknownNestedCommand`、`TestCLI_TTYRejectsMissingArg`、`TestCLI_PipeStdin`、`TestOfficialPluginNames_ManifestsAligned` |
+| CD* | `aitcoder` 本机编码与格式化 | `TestCLI_HelpExamplesFooter`、`TestCLI_Manifest`、`TestCLI_Base64RoundTrip`、`TestCLI_Base2RoundTrip`、`TestCLI_Base8RoundTrip`、`TestCLI_AliasMatchesPrimary`、`TestCLI_Base16RoundTrip`、`TestCLI_Base32RoundTrip`、`TestCLI_Base64URLRoundTrip`、`TestCLI_JSONPrettyAndMinify`、`TestCLI_YAMLFormat`、`TestCLI_InvalidInput`、`TestCLI_UnknownNestedCommand`、`TestCLI_TTYRejectsMissingArg`、`TestCLI_PipeStdin`、`TestOfficialPluginNames_ManifestsAligned` |
 | AG* | Agent Loop / agentcore（替代 A20–A22；含 AG-7…13 安全门） | `TestExecuteWriters_AgentRoutesLoop`、`TestPolicy_*`、`TestClassify_Chained*`、`TestRunBoundedCapture_*`、`TestWaitContinueOrExit_*`、`TestSetGetKey_AgentCommandTimeout` |
 | AT49 / AT57 | `ait agent`→Loop；顶层自由文本/`--plain`→errhint | `TestExecuteWriters_AgentRoutesLoop`、`TestRoute_UnknownFirstToken`、`TestExecuteWriters_FreeFormUnknown` |
 | AC-V4* | v4 边界（无 aimode；agentcore 无产品 import） | `TestRepo_NoAimodeImport`、`TestAgentcore_NoProductImports` |
@@ -1245,13 +1245,13 @@ aitssh hostA                    # 无 --save
 
 | ID | 验收行为 | 自动化测试 |
 |----|----------|------------|
-| CD1 | `aitcoder --help` 与嵌套 `--help` 含 `Usage:`、`Examples:` 与 help 尾注；数据处理命令帮助含参数或管道/重定向说明。覆盖 `base16` / `base32` / `base64` / `base64url` / `json` / `yaml` | `TestCLI_HelpExamplesFooter` |
+| CD1 | `aitcoder --help` 与嵌套 `--help` 含 `Usage:`、`Examples:` 与 help 尾注；数据处理命令帮助含参数或管道/重定向说明。覆盖 `base2` / `bin` / `base8` / `oct` / `hex` / `base16` / `base32` / `base64` / `base64url` / `url` / `json` / `yaml`。`url encode --help` 含 `--keep-reserved` 与 `--form`；`url decode --help` 含 `--form` | `TestCLI_HelpExamplesFooter` |
 | CD2 | manifest 含 `"binary": "aitcoder"`；官方插件名含 `coder` | `TestCLI_Manifest`、`TestOfficialPluginNames_ManifestsAligned` |
 | CD3 | Base64 encode 后再 decode 得到原文 | `TestCLI_Base64RoundTrip` |
 | CD4 | `base64 decode` 不追加换行 | `TestCLI_Base64RoundTrip` |
 | CD5 | `json format` pretty；`--minify` 紧凑 | `TestCLI_JSONPrettyAndMinify` |
 | CD6 | `yaml format` 重新编码并带末尾换行 | `TestCLI_YAMLFormat` |
-| CD7 | 非法 Base16 / Base32 / Base64 / Base64url / JSON / YAML 返回 errhint，不写半截结果。`base64url` 拒绝 `/`；`base32` 拒绝小写或缺 padding | `TestCLI_InvalidInput` |
+| CD7 | 非法 Base2 / Base8 / Base16 / Base32 / Base64 / Base64url / URL / JSON / YAML 返回 errhint，不写半截结果。`base2` 拒绝缺位宽；`base8` 拒绝 `77` 与 `400`；`hex` / `base16` 拒绝内部空格；`base64url` 拒绝 `/`；`base32` 拒绝小写或缺 padding。`url decode` 拒绝 `%`、`%2`、`%GG`；`url encode --form --keep-reserved` 报错 | `TestCLI_InvalidInput` |
 | CD8 | 无位置参数且 stdin 是 TTY 时拒绝；缺输入说明含 argument 与 pipe/redirect | `TestCLI_TTYRejectsMissingArg`、`TestRead_TTYRejects` |
 | CD9 | 无位置参数且 stdin 为管道时读取 stdin | `TestCLI_PipeStdin`、`TestRead_PipeStdin` |
 | CD10 | `internal/web` 与 `internal/ait` 不导入 `internal/coder`；`internal/coder` 不导入产品包 | `TestWeb_NoProductAppImports`、`TestAit_NoDirectAppImports`、`TestCoder_NoProductAppImports` |
@@ -1259,7 +1259,10 @@ aitssh hostA                    # 无 --save
 | CD12 | `cmd/coder/main.go` 调用 `appinit.MustInit` | `TestAppinit_MainsCallMustInit` |
 | CD13 | `base16` / `base32` / `base64url` encode 后再 decode 得到原文 | `TestCLI_Base16RoundTrip`、`TestCLI_Base32RoundTrip`、`TestCLI_Base64URLRoundTrip` |
 | CD14 | `base16 decode` / `base32 decode` / `base64url decode` 不追加换行 | `TestCLI_Base16RoundTrip`、`TestCLI_Base32RoundTrip`、`TestCLI_Base64URLRoundTrip` |
-| CD15 | 新编码的未知嵌套命令 Try 指向当前命令，不引用 `base64 encode` | `TestCLI_UnknownNestedCommand` |
+| CD15 | 新编码的未知嵌套命令 Try 指向当前命令，不引用 `base64 encode`。覆盖 `base2` / `bin` / `base8` / `oct` / `hex` / `url` | `TestCLI_UnknownNestedCommand` |
+| CD16 | `base2` / `base8` encode 后再 decode 得到原文；`bin` / `oct` / `hex` 分别与对应主命令结果相同 | `TestCLI_Base2RoundTrip`、`TestCLI_Base8RoundTrip`、`TestCLI_AliasMatchesPrimary` |
+| CD17 | `base2 decode` / `base8 decode` / `hex decode` 不追加换行 | `TestCLI_Base2RoundTrip`、`TestCLI_Base8RoundTrip`、`TestCLI_AliasMatchesPrimary` |
+| CD18 | 默认同模式 URL 往返得到原文；默认 encode 把 `!'()*` 编成 `%XX` 且保留 `~`；`--keep-reserved` 保留 `://`、`/` 与 `[]`；`--keep-reserved` 后再默认 decode 得到原文；默认 decode 不把 `+` 还原成空格；`--form` 把空格变成 `+`、把 `~` 编成 `%7E`、保留 `*`、把 `=` 编成 `%3D`；`--form` 同模式往返得到原文；decode `--form` 把 `%2B` 还原成 `+`；decode 还原 `%2F` 与小写 `%3f`；decode 不去掉输入末尾换行；decode 不追加换行 | `TestCLI_URLRoundTrip`、`TestCLI_URLKeepReserved`、`TestCLI_URLForm` |
 
 ## 索引
 
