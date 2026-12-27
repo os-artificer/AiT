@@ -19,21 +19,33 @@ package tools
 import (
 	"context"
 
+	"github.com/os-artificer/AiT/internal/pkg/toolname"
 	"github.com/os-artificer/AiT/internal/web/aitrun"
 	"github.com/os-artificer/AiT/internal/web/tool"
-	"github.com/os-artificer/AiT/internal/web/tools/plugin"
+	"github.com/os-artificer/AiT/internal/web/tools/coder"
 )
 
-// RegisterAll discovers installed AiT plugins and registers each allowed command on reg.
+// RegisterAll discovers the coder plugin and registers its web capabilities on reg.
 // ctx is passed to plugin discovery. reg must be non-nil.
 // Returns a duplicate-id or invalid-kind error from Registry.Register.
-// The web plugin itself is skipped. A newly installed plugin appears after the next serve start.
+// coder expands into dedicated encode, decode, and format capabilities. Other plugins are skipped.
+// If coder is missing, the catalog stays empty. A newly installed coder appears after the next serve start.
 func RegisterAll(ctx context.Context, reg *tool.Registry) error {
 	for _, found := range discoverFn(ctx) {
+		if found.Manifest.Name != toolname.Coder {
+			continue
+		}
 		if !aitrun.Allowed(found.Manifest.Name) || !aitrun.Allowed(found.Manifest.Binary) {
 			continue
 		}
-		if err := reg.Register(plugin.New(found)); err != nil {
+		return registerCoder(reg)
+	}
+	return nil
+}
+
+func registerCoder(reg *tool.Registry) error {
+	for _, item := range coder.Tools() {
+		if err := reg.Register(item); err != nil {
 			return err
 		}
 	}

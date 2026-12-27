@@ -24,7 +24,7 @@ import (
 )
 
 const (
-	decodeIntro      = "Decode hex and write the original bytes with no extra newline."
+	decodeIntro      = "Decode hex and write the original bytes with no extra newline. A 0x prefix is accepted."
 	decodeInputIntro = "Pass text as an argument, or from a pipe or redirect. Output goes to stdout."
 	decodeUsage      = "hex decode [text]"
 	decodeArgsHelp   = "  [text]    hex text to decode; omit to read a pipe or redirect\n"

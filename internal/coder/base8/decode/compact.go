@@ -18,6 +18,27 @@ package decode
 
 import "strings"
 
+const (
+	octPrefixLen = 2
+	octPrefixLo  = 'o'
+	octPrefixHi  = 'O'
+	octLeadZero  = '0'
+)
+
 func compactSpace(data []byte) string {
-	return strings.Join(strings.Fields(string(data)), "")
+	fields := strings.Fields(string(data))
+	for i, field := range fields {
+		fields[i] = stripOctPrefix(field)
+	}
+	return strings.Join(fields, "")
+}
+
+func stripOctPrefix(text string) string {
+	if len(text) < octPrefixLen || text[0] != octLeadZero {
+		return text
+	}
+	if text[1] != octPrefixLo && text[1] != octPrefixHi {
+		return text
+	}
+	return text[octPrefixLen:]
 }

@@ -34,7 +34,7 @@ func TestNew_SpecFromManifest(t *testing.T) {
 		Examples: []string{"img photo.jpg"},
 	}})
 	spec := item.Spec()
-	if spec.ID != "img" || spec.Title != "aitimg" || spec.Kind != tool.KindExternalAIT {
+	if spec.ID != "img" || spec.Title != titleRun || spec.Tool != "img" || spec.Kind != tool.KindExternalAIT {
 		t.Fatalf("spec=%v", spec)
 	}
 	if len(spec.Fields) != 2 || spec.Fields[0].Name != fieldArgs || spec.Fields[1].Name != fieldStdin {

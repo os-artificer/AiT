@@ -31,12 +31,21 @@
 - 【Added】`aitcoder` 提供 `base2`、`base8` 的 `encode` / `decode`，以及别名 `bin`、`oct`、`hex`。`base2` / `base8` encode 按字节输出带空格文本；decode 去掉空白后还原原始字节。`hex` 与 `base16` 一样输出紧凑 hex。
 - 【Added】`aitcoder` 提供 `url encode` / `url decode`。默认按 RFC 3986 编码组件数据；`--keep-reserved` 保留 URI 分隔符；`--form` 编码单个表单字段。decode 按原始字节输出。
 - 【Changed】`aitcoder base64url` 帮助写明这是 URL 安全 Base64，示例改为带 `-` / `_` 的 URL 文本。
+- 【Changed】`aitcoder` 的 `base2` / `bin`、`base8` / `oct`、`base16` / `hex` decode 接受 `0b`、`0o`、`0x` 前缀。
 
 ## aitweb
 
+- 【Changed】`aitweb` 顶部工具列表只保留 `coder`。下面列出 `coder` 的能力，并使用专用表单。
+- 【Changed】`aitweb` 侧栏的下拉框、分组标题和能力项共用同一条左边线。`Tool` 比这条线靠左 3 个字符。侧栏不再显示 `Loopback`。
+- 【Changed】`aitweb` 运行失败时只显示可读错误，不再把底层命令的 Try 说明或 plugin 失败原文贴到页面上。
+- 【Changed】`aitweb` 的 `base2` / `bin`、`base8` / `oct`、`base16` / `hex` decode 接受 `0b`、`0o`、`0x` 前缀，例如 `0xfa`。
+- 【Changed】`aitweb` 侧栏下拉框左边与 `Tool` 的 `T` 对齐，并比能力列表宽 3 个字符。
+- 【Changed】`aitweb` 侧栏能力名称比下拉框左边靠右 2 个字符。
+- 【Changed】`aitweb` 侧栏能力列表超出高度时出现滚动条。
+- 【Changed】`aitweb` 侧栏能力按常用程度排列，越常用越靠前。
 - 【Added】`aitweb serve` 在回环地址提供 Web 页面和 JSON API，作为 AiT 命令的交互入口。
-- 【Changed】`aitweb` 不再内置 `time.convert`、`json.format`、`codec.base64`、`hash.sha256`。目录改为发现已安装的 AiT 插件（不含 `web`），页面把参数和 stdin 交给对应命令，并格式化显示 stdout / stderr。
-- 【Changed】新增 AiT 插件后，重启 `aitweb serve` 即可出现在目录中，不必改 `aitweb` 已有登记代码。
+- 【Changed】`aitweb` 不再内置 `time.convert`、`json.format`、`codec.base64`、`hash.sha256`。目录改为发现已安装的 `coder`，页面把输入和旗标交给对应 coder 操作，并格式化显示 stdout / stderr。
+- 【Changed】安装 `coder` 后，重启 `aitweb serve` 即可出现在目录中，不必改 `aitweb` 已有登记代码。
 
 ## aitkeep
 

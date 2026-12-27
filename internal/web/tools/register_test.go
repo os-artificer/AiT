@@ -32,7 +32,7 @@ func TestRegisterAll_DiscoveredPlugins(t *testing.T) {
 		return []aitplugin.Plugin{
 			{Manifest: aitplugin.Manifest{Name: "web", Binary: "aitweb"}},
 			{Manifest: aitplugin.Manifest{Name: "img", Binary: "aitimg", Short: "images"}},
-			{Manifest: aitplugin.Manifest{Name: "log", Binary: "aitlog", Short: "logs"}},
+			{Manifest: aitplugin.Manifest{Name: "coder", Binary: "aitcoder", Short: "encode"}},
 		}
 	})
 
@@ -41,13 +41,41 @@ func TestRegisterAll_DiscoveredPlugins(t *testing.T) {
 		t.Fatal(err)
 	}
 	list := reg.List()
-	want := []string{"img", "log"}
-	if len(list) != len(want) {
-		t.Fatalf("list=%v", list)
+	if len(list) != 22 {
+		t.Fatalf("len=%d list=%v", len(list), list)
 	}
-	for i, spec := range list {
-		if spec.ID != want[i] || spec.Kind != tool.KindExternalAIT {
+	foundEncode := false
+	for _, spec := range list {
+		if spec.Kind != tool.KindExternalAIT || spec.Tool != "coder" {
 			t.Fatalf("list=%v", list)
 		}
+		if spec.ID == "web" || spec.ID == "coder" || spec.ID == "img" {
+			t.Fatalf("unexpected plugin id %s", spec.ID)
+		}
+		if spec.ID == "base64.encode" {
+			foundEncode = spec.Group == "base64"
+		}
+	}
+	if !foundEncode {
+		t.Fatalf("list=%v", list)
+	}
+}
+
+func TestRegisterAll_MissingCoder(t *testing.T) {
+	ResetForTest()
+	t.Cleanup(ResetForTest)
+	SetDiscoverForTest(func(context.Context) []aitplugin.Plugin {
+		return []aitplugin.Plugin{
+			{Manifest: aitplugin.Manifest{Name: "img", Binary: "aitimg"}},
+		}
+	})
+
+	reg := tool.NewRegistry()
+	if err := RegisterAll(context.Background(), reg); err != nil {
+		t.Fatal(err)
+	}
+	list := reg.List()
+	if len(list) != 0 {
+		t.Fatalf("list=%v", list)
 	}
 }

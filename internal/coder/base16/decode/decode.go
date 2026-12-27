@@ -17,7 +17,6 @@
 package decode
 
 import (
-	"bytes"
 	"encoding/hex"
 	"fmt"
 )
@@ -25,13 +24,15 @@ import (
 const invalidBase16 = "invalid Base16"
 
 // Decode returns the raw bytes for Base16 input.
-// data may include surrounding whitespace. Returns an error when data is not valid Base16.
+// data may include surrounding whitespace and an optional 0x or 0X prefix.
+// A single token may use one prefix for the whole value. Multiple tokens must each use a 0x prefix.
+// Unprefixed internal spaces are rejected. Returns an error when data is not valid Base16.
 func Decode(data []byte) ([]byte, error) {
-	trimmed := bytes.TrimSpace(data)
-	if len(trimmed) == 0 {
-		return nil, fmt.Errorf("%s", invalidBase16)
+	text, err := normalizeHex(data)
+	if err != nil {
+		return nil, err
 	}
-	out, err := hex.DecodeString(string(trimmed))
+	out, err := hex.DecodeString(text)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", invalidBase16, err)
 	}

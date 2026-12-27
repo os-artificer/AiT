@@ -1227,7 +1227,7 @@ aitssh hostA                    # 无 --save
 | WT2c | `POST .../run` 非 JSON Content-Type 被拒绝；`application/json; charset=utf-8` 可通过 | `TestRun_JSONContentType` |
 | WT2d | 非回环、`https` 或 `null` 的 `Origin` 被拒绝 | `TestGuard_HostAndOrigin` |
 | WT2e | 启动日志打印的 URL 与实际 bind 地址一致 | `TestServe_PrintsBoundURL` |
-| WT3 | 目录 API 只返回已注册命令 | `TestAPI_ListAndUnknown`、`TestRegisterAll_DiscoveredPlugins` |
+| WT3 | 目录 API 只返回已注册能力；这一期只登记 `coder`，并展开为专用能力 | `TestAPI_ListAndUnknown`、`TestRegisterAll_DiscoveredPlugins` |
 | WT4 | 未注册命令 ID 被拒绝 | `TestAPI_ListAndUnknown` |
 | WT5 | `syscmd` 拒绝白名单外二进制；产品白名单为空 | `TestRun_ProductWhitelistEmpty` |
 | WT5b | `aitrun` 拒绝 `web` 自身或未发现插件 | `TestRun_RejectsWebAndMissing` |
@@ -1235,11 +1235,12 @@ aitssh hostA                    # 无 --save
 | WT5d | `aitrun` 把页面参数和 stdin 传给插件；`syscmd` 仍使用空 stdin | `TestRun_PassesArgsAndStdin`、`TestRun_EmptyStdin` |
 | WT5e | 外部执行输出超过上限时被截断 | `TestRun_TruncatesOutput` |
 | WT6 | 页面参数按引号规则拆分；未闭合引号被拒绝 | `TestParseArgLine_QuotedAndEmpty`、`TestRun_RejectsUnclosedQuote` |
-| WT9 | 共用壳能列出命令，并用 JSON 提交一次运行 | `TestUI_CatalogAndToolPage`、`TestAPI_ListAndUnknown` |
-| WT10 | 新增 AiT 插件只需被发现并登记；不必改 HTTP 路由表 | `TestRegisterAll_DiscoveredPlugins` |
+| WT9 | 共用壳能列出 coder 操作，并用 JSON 提交一次运行 | `TestUI_CatalogAndToolPage`、`TestAPI_ListAndUnknown` |
+| WT10 | 发现 `coder` 后登记专用能力；不必改 HTTP 路由表。未发现 `coder` 时目录为空 | `TestRegisterAll_DiscoveredPlugins`、`TestRegisterAll_MissingCoder` |
 | WT11 | `cmd/web/main.go` 调用 `appinit.MustInit` | `TestAppinit_MainsCallMustInit` |
 | WT12 | Agent `ExecToolbox` 仍拒绝 `web`；`ClassifyToolbox("web serve")` 不是 Read | `TestExecToolbox_RejectsWeb`、`TestClassify_ToolboxRead` |
 | WT13 | `aitweb --help` 与 `aitweb serve --help` 含 `Usage:`、`Examples:` 与 help 尾注 | `TestCLI_HelpExamplesFooter` |
+| WT14 | 运行失败时只返回可读错误，不回显底层命令的 Try 说明或 plugin 失败原文 | `TestRun_HidesCLIError`、`TestRun_EmptyInputMessage` |
 
 ### CD* 明细（`aitcoder` / 包 `aicoder`）
 
@@ -1251,7 +1252,7 @@ aitssh hostA                    # 无 --save
 | CD4 | `base64 decode` 不追加换行 | `TestCLI_Base64RoundTrip` |
 | CD5 | `json format` pretty；`--minify` 紧凑 | `TestCLI_JSONPrettyAndMinify` |
 | CD6 | `yaml format` 重新编码并带末尾换行 | `TestCLI_YAMLFormat` |
-| CD7 | 非法 Base2 / Base8 / Base16 / Base32 / Base64 / Base64url / URL / JSON / YAML 返回 errhint，不写半截结果。`base2` 拒绝缺位宽；`base8` 拒绝 `77` 与 `400`；`hex` / `base16` 拒绝内部空格；`base64url` 拒绝 `/`；`base32` 拒绝小写或缺 padding。`url decode` 拒绝 `%`、`%2`、`%GG`；`url encode --form --keep-reserved` 报错 | `TestCLI_InvalidInput` |
+| CD7 | 非法 Base2 / Base8 / Base16 / Base32 / Base64 / Base64url / URL / JSON / YAML 返回 errhint，不写半截结果。`base2` 拒绝缺位宽；`base8` 拒绝 `77` 与 `400`；`hex` / `base16` 拒绝不带 `0x` 前缀的内部空格；`base64url` 拒绝 `/`；`base32` 拒绝小写或缺 padding。`url decode` 拒绝 `%`、`%2`、`%GG`；`url encode --form --keep-reserved` 报错 | `TestCLI_InvalidInput` |
 | CD8 | 无位置参数且 stdin 是 TTY 时拒绝；缺输入说明含 argument 与 pipe/redirect | `TestCLI_TTYRejectsMissingArg`、`TestRead_TTYRejects` |
 | CD9 | 无位置参数且 stdin 为管道时读取 stdin | `TestCLI_PipeStdin`、`TestRead_PipeStdin` |
 | CD10 | `internal/web` 与 `internal/ait` 不导入 `internal/coder`；`internal/coder` 不导入产品包 | `TestWeb_NoProductAppImports`、`TestAit_NoDirectAppImports`、`TestCoder_NoProductAppImports` |
@@ -1263,6 +1264,7 @@ aitssh hostA                    # 无 --save
 | CD16 | `base2` / `base8` encode 后再 decode 得到原文；`bin` / `oct` / `hex` 分别与对应主命令结果相同 | `TestCLI_Base2RoundTrip`、`TestCLI_Base8RoundTrip`、`TestCLI_AliasMatchesPrimary` |
 | CD17 | `base2 decode` / `base8 decode` / `hex decode` 不追加换行 | `TestCLI_Base2RoundTrip`、`TestCLI_Base8RoundTrip`、`TestCLI_AliasMatchesPrimary` |
 | CD18 | 默认同模式 URL 往返得到原文；默认 encode 把 `!'()*` 编成 `%XX` 且保留 `~`；`--keep-reserved` 保留 `://`、`/` 与 `[]`；`--keep-reserved` 后再默认 decode 得到原文；默认 decode 不把 `+` 还原成空格；`--form` 把空格变成 `+`、把 `~` 编成 `%7E`、保留 `*`、把 `=` 编成 `%3D`；`--form` 同模式往返得到原文；decode `--form` 把 `%2B` 还原成 `+`；decode 还原 `%2F` 与小写 `%3f`；decode 不去掉输入末尾换行；decode 不追加换行 | `TestCLI_URLRoundTrip`、`TestCLI_URLKeepReserved`、`TestCLI_URLForm` |
+| CD19 | `base2` / `bin` decode 接受 `0b` 前缀；`base8` / `oct` decode 接受 `0o` 前缀；`base16` / `hex` decode 接受 `0x` 前缀，包括 `0xfa` 和空格分隔的 `0x68 0x65` | `TestCLI_PrefixedDecode` |
 
 ## 索引
 

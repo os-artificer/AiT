@@ -24,6 +24,8 @@ func TestDecode_SpacedAndCompact(t *testing.T) {
 		"150145154154157",
 		"  150 145 154 154 157\n",
 		"15 0",
+		"0o150 0o145 0o154 0o154 0o157",
+		"0O150145154154157",
 	} {
 		got, err := Decode([]byte(in))
 		if err != nil {
@@ -42,7 +44,7 @@ func TestDecode_SpacedAndCompact(t *testing.T) {
 }
 
 func TestDecode_Invalid(t *testing.T) {
-	for _, in := range []string{"!!!!", "77", "400", "0o150", "   ", "18"} {
+	for _, in := range []string{"!!!!", "77", "400", "0o", "   ", "18"} {
 		if _, err := Decode([]byte(in)); err == nil {
 			t.Fatalf("expected invalid Base8 error for %q", in)
 		}

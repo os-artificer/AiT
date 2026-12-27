@@ -560,6 +560,31 @@ func TestCLI_Base2CompactDecode(t *testing.T) {
 	}
 }
 
+// TestCLI_PrefixedDecode covers CD19.
+func TestCLI_PrefixedDecode(t *testing.T) {
+	cases := []struct {
+		args []string
+		want string
+	}{
+		{[]string{"hex", "decode", "0xfa"}, string([]byte{0xfa})},
+		{[]string{"base16", "decode", "0x68656c6c6f"}, "hello"},
+		{[]string{"hex", "decode", "0x68 0x65 0x6c 0x6c 0x6f"}, "hello"},
+		{[]string{"base2", "decode", "0b01101000"}, "h"},
+		{[]string{"bin", "decode", "0b01101000 0b01100101"}, "he"},
+		{[]string{"base8", "decode", "0o150"}, "h"},
+		{[]string{"oct", "decode", "0o150 0o145"}, "he"},
+	}
+	for _, tc := range cases {
+		var out, errBuf bytes.Buffer
+		if err := ExecuteWriters(tc.args, &out, &errBuf); err != nil {
+			t.Fatalf("args=%v err=%v", tc.args, err)
+		}
+		if out.String() != tc.want {
+			t.Fatalf("args=%v got=%q", tc.args, out.String())
+		}
+	}
+}
+
 // TestCLI_Base16RoundTrip covers CD13 and CD14.
 func TestCLI_Base16RoundTrip(t *testing.T) {
 	assertEncodeDecodeRoundTrip(t, "base16", "hello", "68656c6c6f\n")
@@ -642,16 +667,13 @@ func TestCLI_InvalidInput(t *testing.T) {
 	cases := [][]string{
 		{"base2", "decode", "1101000"},
 		{"base2", "decode", "0110100a"},
-		{"base2", "decode", "0b01101000"},
 		{"base8", "decode", "77"},
 		{"base8", "decode", "400"},
 		{"base8", "decode", "18"},
 		{"hex", "decode", "!!!!"},
 		{"hex", "decode", "68 65 6c 6c 6f"},
-		{"hex", "decode", "0x68656c6c6f"},
 		{"base16", "decode", "!!!!"},
 		{"base16", "decode", "68656c6c6"},
-		{"base16", "decode", "0x68656c6c6f"},
 		{"base32", "decode", "!!!!"},
 		{"base32", "decode", "nbswy3dp"},
 		{"base32", "decode", "MY"},

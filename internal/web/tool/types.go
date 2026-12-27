@@ -49,6 +49,8 @@ type Spec struct {
 	Title       string  `json:"title"`
 	Description string  `json:"description"`
 	Kind        string  `json:"kind"`
+	Tool        string  `json:"tool,omitempty"`
+	Group       string  `json:"group,omitempty"`
 	Fields      []Field `json:"fields"`
 }
 

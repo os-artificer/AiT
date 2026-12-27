@@ -24,9 +24,10 @@ const (
 )
 
 // Decode returns the raw bytes for Base8 input.
-// data may include Unicode whitespace between digits. After whitespace is removed,
-// the remaining text must be octal digits whose length is a multiple of 3,
-// and each 3-digit group must be at most 377.
+// data may include Unicode whitespace between digits and an optional 0o or 0O prefix
+// on the whole value or on each whitespace-separated group.
+// After whitespace and prefixes are removed, the remaining text must be octal digits
+// whose length is a multiple of 3, and each 3-digit group must be at most 377.
 // Returns an error when data is not valid Base8.
 func Decode(data []byte) ([]byte, error) {
 	compact := compactSpace(data)

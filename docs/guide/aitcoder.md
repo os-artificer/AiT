@@ -73,6 +73,7 @@ aitcoder hex encode hello
 echo hello | aitcoder hex encode
 aitcoder hex encode < notes.txt
 aitcoder hex decode 68656c6c6f
+aitcoder hex decode 0xfa
 echo 68656c6c6f | aitcoder hex decode
 aitcoder hex decode < encoded.txt
 aitcoder base16 encode hello
@@ -116,9 +117,9 @@ aitcoder url decode --form 'hello+world'
 
 `base2 encode`、`bin encode`、`base8 encode`、`oct encode`、`hex encode`、`base16 encode`、`base32 encode`、`base64 encode`、`base64url encode`、`url encode`、`json format`、`yaml format` 写文本，末尾换行。`base2 decode`、`bin decode`、`base8 decode`、`oct decode`、`hex decode`、`base16 decode`、`base32 decode`、`base64 decode`、`base64url decode`、`url decode` 按原始字节写 stdout，不追加换行。结果写到 stdout，因此可以再 `|` 或 `>`。非法输入和未知子命令返回错误，并带 `Try:` 提示，不写半截结果。
 
-`base2` / `bin` 按字节输出 8 位二进制，字节之间一个空格，例如 `hello` 得到 `01101000 01100101 01101100 01101100 01101111`。`base8` / `oct` 按字节输出三位八进制，不足补零，例如 `hello` 得到 `150 145 154 154 157`。decode 先去掉全部空白，再按固定位宽还原；同时接受带空格和不带空格的文本。去掉空白后，二进制长度必须是 8 的倍数，八进制长度必须是 3 的倍数且每组不超过 `377`。不接受省略前导零的 `1101000` 或 `77`。
+`base2` / `bin` 按字节输出 8 位二进制，字节之间一个空格，例如 `hello` 得到 `01101000 01100101 01101100 01101100 01101111`。`base8` / `oct` 按字节输出三位八进制，不足补零，例如 `hello` 得到 `150 145 154 154 157`。decode 先去掉全部空白和可选的 `0b` / `0B`、`0o` / `0O` 前缀，再按固定位宽还原；同时接受带空格和不带空格的文本。去掉空白和前缀后，二进制长度必须是 8 的倍数，八进制长度必须是 3 的倍数且每组不超过 `377`。不接受省略前导零的 `1101000` 或 `77`。
 
-`hex` / `base16` 使用小写 hex；decode 接受大小写，拒绝奇数长度、`0x` 前缀和内部空格。因此 `hex decode '68 65 6c 6c 6f'` 失败。`base32` 使用 RFC 4648 大写字母表并带 padding；decode 不接受小写或缺 padding。`base64` 使用标准字母表 `+/` 并带 padding。`base64url` 使用 URL 安全字母表 `-_` 并带 padding，适合 JWT，以及要放进 URL 的 token。百分号编码用 `url encode` / `url decode`。
+`hex` / `base16` 使用小写 hex；decode 接受大小写，也接受 `0x` / `0X` 前缀，例如 `hex decode 0xfa`。单个值可以整段带一个前缀。多个值可以用空格分开，但每个值都要带 `0x` 前缀，例如 `hex decode '0x68 0x65'`。拒绝奇数长度，也拒绝不带前缀的内部空格，因此 `hex decode '68 65 6c 6c 6f'` 失败。`base2` / `bin` decode 接受 `0b` / `0B` 前缀，`base8` / `oct` decode 接受 `0o` / `0O` 前缀；前缀可以加在整段文本或每个空白分隔的字节组上。`base32` 使用 RFC 4648 大写字母表并带 padding；decode 不接受小写或缺 padding。`base64` 使用标准字母表 `+/` 并带 padding。`base64url` 使用 URL 安全字母表 `-_` 并带 padding，适合 JWT，以及要放进 URL 的 token。百分号编码用 `url encode` / `url decode`。
 
 `url encode` / `url decode` 做百分号编解码，不解析 URI，不拆 query，不拆表单 name/value。默认 encode 按 RFC 3986 编码组件数据，只保留 `A-Z a-z 0-9 - . _ ~`，空格写成 `%20`，输出大写 hex。`!'()*`、`/`、`?`、`:`、`&`、`=`、`+` 都会编码。`--keep-reserved` 假定输入里的 reserved 是分隔符，额外保留 `: / ? # [ ] @ ! $ & ' ( ) * + , ; =`；空格仍是 `%20`，`%` 编成 `%25`。`--form` 按 WHATWG 编码单个表单字段，只保留 `A-Z a-z 0-9 * - . _`，空格写成 `+`，`~` 编成 `%7E`。`--form` 与 `--keep-reserved` 仅在两者都为 true 时互斥。已含 `%XX` 的文本再 encode 会二次编码。UTF-8 文本按字节编码，例如 `你好` 变成 `%E4%BD%A0%E5%A5%BD`。
 

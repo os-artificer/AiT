@@ -24,7 +24,7 @@ import (
 )
 
 const (
-	decodeIntro      = "Decode Base2 and write the original bytes with no extra newline."
+	decodeIntro      = "Decode Base2 and write the original bytes with no extra newline. A 0b prefix is accepted."
 	decodeInputIntro = "Pass text as an argument, or from a pipe or redirect. Output goes to stdout."
 	decodeUsage      = "base2 decode [text]"
 	decodeArgsHelp   = "  [text]    Base2 text to decode; omit to read a pipe or redirect\n"

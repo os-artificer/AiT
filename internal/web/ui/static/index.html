@@ -3,25 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AiT Online Tools</title>
+  <title>coder</title>
   <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
   <div class="shell">
-    <aside class="nav" aria-label="Online Tools">
+    <aside class="nav" aria-label="Coder tools">
       <div class="brand">
-        <a href="/" id="brand-link">AiT Online Tools</a>
-        <span>Loopback</span>
+        <label class="filter" for="tool-select">Tool</label>
+        <select id="tool-select"></select>
       </div>
-      <label class="filter" for="tool-filter">Filter</label>
-      <input id="tool-filter" type="search" placeholder="Title or id" autocomplete="off">
-      <nav id="tool-nav"></nav>
+      <div class="nav-body">
+        <nav id="tool-nav"></nav>
+        <div class="nav-scrollbar" id="nav-scrollbar" hidden>
+          <div class="nav-scrollbar-thumb" id="nav-scrollbar-thumb"></div>
+        </div>
+      </div>
     </aside>
     <main class="workspace">
       <p class="path" id="page-path">/</p>
       <div id="home-panel">
-        <h1>Online Tools</h1>
-        <p>Select an AiT command from the left. The page sends your arguments to that command and shows the formatted output.</p>
+        <h1 id="home-title">coder</h1>
+        <p id="home-copy">Select a tool above. The list below shows that tool's capabilities.</p>
       </div>
       <div id="tool-panel" hidden>
         <h1 id="title">Tool</h1>

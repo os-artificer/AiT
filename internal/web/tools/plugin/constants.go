@@ -21,6 +21,7 @@ const (
 	fieldStdin       = "stdin"
 	labelArgs        = "Arguments"
 	labelStdin       = "Stdin"
+	titleRun         = "Run"
 	resultStdout     = "stdout"
 	resultStderr     = "stderr"
 	resultTruncated  = "truncated"

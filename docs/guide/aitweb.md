@@ -1,8 +1,8 @@
 # aitweb
 
-本机 Web 入口。只在回环地址上提供浏览器页面和 JSON API，用来调用已安装的 AiT 命令。
+本机 Web 入口。只在回环地址上提供浏览器页面和 JSON API。这一期用来调试已安装的 `aitcoder`。
 
-`aitweb` 不实现工具本身。页面收集参数和 stdin，服务把它们交给对应的 AiT 插件，再把命令输出格式化后显示出来。
+`aitweb` 不实现工具本身。这一期页面只展示已发现的 `coder` 操作。页面收集输入和旗标，服务把它们交给 `aitcoder`，再把命令输出格式化后显示出来。
 
 发布的二进制是 `aitweb`。工具箱插件命令是 `web`（`ait web …`）。
 
@@ -29,22 +29,24 @@ aitweb version
 
 ## 页面与 API
 
-浏览器打开 `http://127.0.0.1:8765`。页面左侧列出当前发现的 AiT 命令（不含 `web` 自身），可按标题或 ID 过滤；右侧是当前命令的工作区。每个命令使用同一套表单：`Arguments` 是传给该插件的参数，`Stdin` 是写入该命令标准输入的文本。切换命令时左侧导航保持不动。
+浏览器打开 `http://127.0.0.1:8765`。侧栏顶部是 `Tool` 和下拉框，下拉框左边与 `Tool` 的 `T` 对齐。下面的能力名称比下拉框左边靠右 2 个字符。工具列表只保留 `coder`。下面列出 `coder` 的能力，按常用程度排列，越常用越靠前：`json`、`yaml`、`base64`、`hex`、`url`、`base64url`、`base16`、`base32`、`bin`、`base2`、`oct`、`base8`。组内是 `encode` / `decode` 或 `format`。能力列表超出侧栏高度时出现滚动条。不显示 `external_ait` 这类 kind 标题。
 
-运行后，页面按顺序显示 stdout、stderr、截断提示和错误文本。
+选中能力后，右侧是专用表单：`Input` 写入 coder stdin。`json format` 可选 minify。`url encode` 可选 `default`、`keep-reserved`、`form`。`url decode` 可选 `default`、`form`。`base2` / `bin`、`base8` / `oct`、`base16` / `hex` 的 decode 接受 `0b`、`0o`、`0x` 前缀，例如 `0xfa`。
+
+运行成功后，页面显示 stdout；输出被截断时再显示截断提示。decode 若得到非 UTF-8 字节，页面显示 hex。运行失败时，页面只显示一条可读错误，例如输入不是合法 Base2，不回显底层命令的 Try 说明或 plugin 失败原文。
 
 | 路径 | 作用 |
 |------|------|
 | `GET /` | 共用壳；右侧提示从左侧选择命令 |
 | `GET /tools/{id}` | 共用壳；右侧为该命令的参数表单 |
-| `GET /api/v1/tools` | 已发现并可调用的 AiT 命令及 Spec |
+| `GET /api/v1/tools` | 已发现的 coder 操作及 Spec |
 | `GET /api/v1/tools/{id}` | 单个 Spec |
-| `POST /api/v1/tools/{id}/run` | 把页面输入交给对应 AiT 命令 |
+| `POST /api/v1/tools/{id}/run` | 把页面输入交给对应 coder 操作 |
 | `GET /healthz` | 存活检查，正文 `ok` |
 
-目录来自插件发现。新安装一个 AiT 插件后，重启 `aitweb serve` 即可在页面上看到它，不必改 `aitweb` 代码。
+目录来自插件发现，只登记已安装的 `coder`。`coder` 展开成专用能力。安装 `coder` 后，重启 `aitweb serve` 即可出现在顶部工具列表中。
 
-单次运行有超时。需要 TTY 或会一直运行的命令（例如 SSH 会话、主机仪表盘、`log --follow`、`keep serve`）不适合在这个请求/响应页面里完成。
+单次运行有超时。
 
 ## 访问控制
 

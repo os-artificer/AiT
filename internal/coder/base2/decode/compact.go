@@ -18,6 +18,27 @@ package decode
 
 import "strings"
 
+const (
+	binPrefixLen = 2
+	binPrefixLo  = 'b'
+	binPrefixHi  = 'B'
+	binLeadZero  = '0'
+)
+
 func compactSpace(data []byte) string {
-	return strings.Join(strings.Fields(string(data)), "")
+	fields := strings.Fields(string(data))
+	for i, field := range fields {
+		fields[i] = stripBinPrefix(field)
+	}
+	return strings.Join(fields, "")
+}
+
+func stripBinPrefix(text string) string {
+	if len(text) < binPrefixLen || text[0] != binLeadZero {
+		return text
+	}
+	if text[1] != binPrefixLo && text[1] != binPrefixHi {
+		return text
+	}
+	return text[binPrefixLen:]
 }

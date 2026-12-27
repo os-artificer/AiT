@@ -151,7 +151,7 @@ func TestAPI_ListAndUnknown(t *testing.T) {
 func TestUI_CatalogAndToolPage(t *testing.T) {
 	h := testServer(t).Handler()
 	index := doReq(t, h, http.MethodGet, "/", "127.0.0.1:8765", "", "", "")
-	if index.Code != http.StatusOK || !strings.Contains(index.Body.String(), `id="tool-nav"`) || !strings.Contains(index.Body.String(), "bootShell") {
+	if index.Code != http.StatusOK || !strings.Contains(index.Body.String(), `id="tool-nav"`) || !strings.Contains(index.Body.String(), `id="tool-select"`) || strings.Contains(index.Body.String(), `id="tool-filter"`) || strings.Contains(index.Body.String(), "Loopback") || !strings.Contains(index.Body.String(), "bootShell") {
 		t.Fatalf("index=%d %s", index.Code, index.Body.String())
 	}
 	page := doReq(t, h, http.MethodGet, "/tools/img", "127.0.0.1:8765", "", "", "")
@@ -161,6 +161,12 @@ func TestUI_CatalogAndToolPage(t *testing.T) {
 	js := doReq(t, h, http.MethodGet, "/static/app.js", "127.0.0.1:8765", "", "", "")
 	if js.Code != http.StatusOK || !strings.Contains(js.Body.String(), "application/json") || !strings.Contains(js.Body.String(), "formatResult") {
 		t.Fatalf("js=%d", js.Code)
+	}
+	if !strings.Contains(js.Body.String(), "tool-select") || !strings.Contains(js.Body.String(), "spec.tool") || strings.Contains(js.Body.String(), "spec.kind") {
+		t.Fatalf("js catalog grouping=%s", js.Body.String())
+	}
+	if strings.Contains(js.Body.String(), "body.stderr") {
+		t.Fatalf("js still prints raw stderr=%s", js.Body.String())
 	}
 	payload := `{"args":"--json photo.jpg"}`
 	run := doReq(t, h, http.MethodPost, "/api/v1/tools/img/run", "127.0.0.1:8765", "", "application/json", payload)

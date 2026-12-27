@@ -24,6 +24,8 @@ func TestDecode_SpacedAndCompact(t *testing.T) {
 		"0110100001100101011011000110110001101111",
 		"  01101000 01100101 01101100 01101100 01101111\n",
 		"0110100 0",
+		"0b01101000 0b01100101 0b01101100 0b01101100 0b01101111",
+		"0B0110100001100101011011000110110001101111",
 	} {
 		got, err := Decode([]byte(in))
 		if err != nil {
@@ -42,7 +44,7 @@ func TestDecode_SpacedAndCompact(t *testing.T) {
 }
 
 func TestDecode_Invalid(t *testing.T) {
-	for _, in := range []string{"!!!!", "1101000", "0b01101000", "   ", "0110100a"} {
+	for _, in := range []string{"!!!!", "1101000", "0b", "   ", "0110100a"} {
 		if _, err := Decode([]byte(in)); err == nil {
 			t.Fatalf("expected invalid Base2 error for %q", in)
 		}

@@ -24,7 +24,7 @@ import (
 )
 
 const (
-	decodeIntro      = "Decode binary and write the original bytes with no extra newline."
+	decodeIntro      = "Decode binary and write the original bytes with no extra newline. A 0b prefix is accepted."
 	decodeInputIntro = "Pass text as an argument, or from a pipe or redirect. Output goes to stdout."
 	decodeUsage      = "bin decode [text]"
 	decodeArgsHelp   = "  [text]    binary text to decode; omit to read a pipe or redirect\n"

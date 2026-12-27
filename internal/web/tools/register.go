@@ -14,7 +14,7 @@
  * limitations under the License.
 **/
 
-// Package tools registers discovered AiT plugins as web catalog entries.
+// Package tools registers the discovered coder plugin as web catalog entries.
 package tools
 
 import "github.com/os-artificer/AiT/internal/pkg/aitplugin"

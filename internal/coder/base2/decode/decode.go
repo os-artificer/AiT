@@ -24,9 +24,10 @@ const (
 )
 
 // Decode returns the raw bytes for Base2 input.
-// data may include Unicode whitespace between bits. After whitespace is removed,
-// the remaining text must be 0/1 digits whose length is a multiple of 8.
-// Returns an error when data is not valid Base2.
+// data may include Unicode whitespace between bits and an optional 0b or 0B prefix
+// on the whole value or on each whitespace-separated group.
+// After whitespace and prefixes are removed, the remaining text must be 0/1 digits
+// whose length is a multiple of 8. Returns an error when data is not valid Base2.
 func Decode(data []byte) ([]byte, error) {
 	compact := compactSpace(data)
 	if len(compact) == 0 || len(compact)%bitsPerByte != 0 {

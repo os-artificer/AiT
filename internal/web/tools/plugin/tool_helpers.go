@@ -34,15 +34,12 @@ func New(found aitplugin.Plugin) tool.Tool {
 }
 
 func specFromManifest(manifest aitplugin.Manifest) tool.Spec {
-	title := manifest.Binary
-	if title == "" {
-		title = manifest.Name
-	}
 	return tool.Spec{
 		ID:          manifest.Name,
-		Title:       title,
+		Title:       titleRun,
 		Description: describeManifest(manifest),
 		Kind:        tool.KindExternalAIT,
+		Tool:        manifest.Name,
 		Fields: []tool.Field{
 			{Name: fieldArgs, Label: labelArgs, Type: tool.FieldTextarea},
 			{Name: fieldStdin, Label: labelStdin, Type: tool.FieldTextarea},

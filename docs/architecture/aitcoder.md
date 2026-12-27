@@ -32,7 +32,7 @@ cmd/coder/main.go
 
 插件命令名是 `coder`（`toolname.Coder`）。二进制名是 `aitcoder`（`toolname.AITCoder`）。官方发现使用内嵌 manifest：`internal/pkg/aitplugin/manifests/aitcoder/plugin.json`。
 
-编码实现不放进 `internal/pkg`。JSON 用标准库 `encoding/json`，YAML 用 `gopkg.in/yaml.v3`。Base16 用 `encoding/hex`，Base32 用 `encoding/base32`，Base64 用 `encoding/base64.StdEncoding`，Base64url 用 `encoding/base64.URLEncoding`。Base2 / Base8 按字节编码，encode 输出带空格文本。URL 百分号编码按字节扫描；默认 decode 用 `net/url.PathUnescape`，`--form` decode 用 `net/url.QueryUnescape`。encode 不调用 `PathEscape` / `QueryEscape`。
+编码实现不放进 `internal/pkg`。JSON 用标准库 `encoding/json`，YAML 用 `gopkg.in/yaml.v3`。Base16 用 `encoding/hex`，Base32 用 `encoding/base32`，Base64 用 `encoding/base64.StdEncoding`，Base64url 用 `encoding/base64.URLEncoding`。Base2 / Base8 按字节编码，encode 输出带空格文本。decode 接受 `0b` / `0B`、`0o` / `0O` 前缀。Base16 / hex decode 接受 `0x` / `0X` 前缀；多个带前缀的值可以用空格分开。URL 百分号编码按字节扫描；默认 decode 用 `net/url.PathUnescape`，`--form` decode 用 `net/url.QueryUnescape`。encode 不调用 `PathEscape` / `QueryEscape`。
 
 ## 路由
 
