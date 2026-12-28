@@ -28,12 +28,11 @@ import (
 func TestRegisterAll_DiscoveredPlugins(t *testing.T) {
 	ResetForTest()
 	t.Cleanup(ResetForTest)
-	SetDiscoverForTest(func(context.Context) []aitplugin.Plugin {
-		return []aitplugin.Plugin{
-			{Manifest: aitplugin.Manifest{Name: "ui", Binary: "aitui"}},
-			{Manifest: aitplugin.Manifest{Name: "img", Binary: "aitimg", Short: "images"}},
-			{Manifest: aitplugin.Manifest{Name: "coder", Binary: "aitcoder", Short: "encode"}},
+	SetLookupForTest(func(name string) (aitplugin.Plugin, bool) {
+		if name != "coder" {
+			return aitplugin.Plugin{}, false
 		}
+		return aitplugin.Plugin{Manifest: aitplugin.Manifest{Name: "coder", Binary: "aitcoder", Short: "encode"}}, true
 	})
 
 	reg := tool.NewRegistry()
@@ -64,10 +63,28 @@ func TestRegisterAll_DiscoveredPlugins(t *testing.T) {
 func TestRegisterAll_MissingCoder(t *testing.T) {
 	ResetForTest()
 	t.Cleanup(ResetForTest)
-	SetDiscoverForTest(func(context.Context) []aitplugin.Plugin {
-		return []aitplugin.Plugin{
-			{Manifest: aitplugin.Manifest{Name: "img", Binary: "aitimg"}},
+	SetLookupForTest(func(string) (aitplugin.Plugin, bool) {
+		return aitplugin.Plugin{}, false
+	})
+
+	reg := tool.NewRegistry()
+	if err := RegisterAll(context.Background(), reg); err != nil {
+		t.Fatal(err)
+	}
+	list := reg.List()
+	if len(list) != 0 {
+		t.Fatalf("list=%v", list)
+	}
+}
+
+func TestRegisterAll_DisallowedBinary(t *testing.T) {
+	ResetForTest()
+	t.Cleanup(ResetForTest)
+	SetLookupForTest(func(name string) (aitplugin.Plugin, bool) {
+		if name != "coder" {
+			return aitplugin.Plugin{}, false
 		}
+		return aitplugin.Plugin{Manifest: aitplugin.Manifest{Name: "coder", Binary: "aitssh"}}, true
 	})
 
 	reg := tool.NewRegistry()

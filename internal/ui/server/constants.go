@@ -19,15 +19,16 @@ package server
 import "github.com/os-artificer/AiT/internal/ui/uiconst"
 
 const (
-	pathRoot      = "/"
-	pathStatic    = "/static/{name}"
-	pathIDSegment = "{id}"
-	pathRunSuffix = "/run"
-	pathToolPage  = uiconst.ToolPagePrefix + pathIDSegment
-	pathToolAPI   = uiconst.APIToolsPath + "/" + pathIDSegment
-	pathToolRun   = uiconst.APIToolsPath + "/" + pathIDSegment + pathRunSuffix
-	methodGET     = "GET"
-	methodPOST    = "POST"
+	pathRoot        = "/"
+	pathStatic      = "/static/{name}"
+	pathToolSegment = "{tool}"
+	pathIDSegment   = "{id}"
+	pathRunSuffix   = "/run"
+	pathToolPage    = uiconst.ToolPagePrefix + pathToolSegment + "/" + pathIDSegment
+	pathToolAPI     = uiconst.APIToolsPath + "/" + pathIDSegment
+	pathToolRun     = uiconst.APIToolsPath + "/" + pathIDSegment + pathRunSuffix
+	methodGET       = "GET"
+	methodPOST      = "POST"
 
 	errUnknownTool   = "unknown tool"
 	errJSONOnly      = "content type must be application/json"
@@ -37,6 +38,7 @@ const (
 	contentTypeJSON  = uiconst.ContentTypeJSON + "; charset=utf-8"
 	contentTypePlain = "text/plain; charset=utf-8"
 	pathIDKey        = "id"
+	pathToolKey      = "tool"
 
 	contentTypeHTML = "text/html; charset=utf-8"
 	contentTypeJS   = "text/javascript; charset=utf-8"

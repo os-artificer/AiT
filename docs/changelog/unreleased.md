@@ -35,6 +35,11 @@
 
 ## aitui
 
+- 【Changed】`aitui` 侧栏按 `Format` 与 `Encode / Decode` 分组，每项只显示格式名。
+- 【Changed】`aitui` 的结果框和输入框会自动换行，超长无空格字符串也会折行显示。
+- 【Changed】`aitui` 的 encode / decode 改到同一页，左右对照并可互相转换。
+- 【Changed】`aitui` 页面改用清新的薄荷绿配色。
+- 【Changed】`aitui` 能力页路径改为 `/tools/{tool}/{id}`，例如 `/tools/coder/yaml.format`。
 - 【Changed】`aitui` 侧栏能力列表改用浏览器原生滚动条。
 - 【Changed】本机 UI 二进制更名为 `aitui`，插件命令改为 `ui`。
 - 【Changed】`aitui` 顶部工具列表只保留 `coder`。下面列出 `coder` 的能力，并使用专用表单。

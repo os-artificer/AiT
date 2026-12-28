@@ -16,18 +16,14 @@
 
 package tools
 
-import (
-	"context"
+import "github.com/os-artificer/AiT/internal/pkg/aitplugin"
 
-	"github.com/os-artificer/AiT/internal/pkg/aitplugin"
-)
-
-// SetDiscoverForTest replaces plugin discovery for one test.
-func SetDiscoverForTest(fn func(context.Context) []aitplugin.Plugin) {
-	discoverFn = fn
+// SetLookupForTest replaces plugin lookup for one test.
+func SetLookupForTest(fn func(string) (aitplugin.Plugin, bool)) {
+	lookupFn = fn
 }
 
-// ResetForTest restores production plugin discovery.
+// ResetForTest restores production plugin lookup.
 func ResetForTest() {
-	discoverFn = aitplugin.Discover
+	lookupFn = aitplugin.Lookup
 }

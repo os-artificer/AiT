@@ -29,16 +29,16 @@ aitui version
 
 ## 页面与 API
 
-浏览器打开 `http://127.0.0.1:8765`。侧栏顶部是 `Tool` 和下拉框，下拉框左边与 `Tool` 的 `T` 对齐。下面的能力名称比下拉框左边靠右 2 个字符。工具列表只保留 `coder`。下面列出 `coder` 的能力，按常用程度排列，越常用越靠前：`json`、`yaml`、`base64`、`hex`、`url`、`base64url`、`base16`、`base32`、`bin`、`base2`、`oct`、`base8`。组内是 `encode` / `decode` 或 `format`。能力列表超出侧栏高度时出现滚动条。不显示 `external_ait` 这类 kind 标题。
+浏览器打开 `http://127.0.0.1:8765`。侧栏顶部是 `Tool` 和下拉框，下拉框左边与 `Tool` 的 `T` 对齐。下面按动作分成两组：先是 `Format`，列出 `json`、`yaml`；再是 `Encode / Decode`，按常用程度列出 `base64`、`hex`、`url`、`base64url`、`base16`、`base32`、`bin`、`base2`、`oct`、`base8`。每项只显示格式名。工具列表只保留 `coder`。能力列表超出侧栏高度时出现滚动条。不显示 `external_ait` 这类 kind 标题。
 
-选中能力后，右侧是专用表单：`Input` 写入 coder stdin。`json format` 可选 minify。`url encode` 可选 `default`、`keep-reserved`、`form`。`url decode` 可选 `default`、`form`。`base2` / `bin`、`base8` / `oct`、`base16` / `hex` 的 decode 接受 `0b`、`0o`、`0x` 前缀，例如 `0xfa`。
+选中 `json` 或 `yaml` 后，右侧是专用表单：`Input` 写入 coder stdin。`json format` 可选 minify。选中编码类格式后，同一页左右分别是纯文本和编码文本。`Encode →` 把左侧写成右侧，`← Decode` 把右侧写成左侧，`Swap` 交换两侧内容，不必切换页面。`url` 页可分别选 encode 的 `default`、`keep-reserved`、`form`，以及 decode 的 `default`、`form`。`base2` / `bin`、`base8` / `oct`、`base16` / `hex` 的 decode 接受 `0b`、`0o`、`0x` 前缀，例如 `0xfa`。
 
-运行成功后，页面显示 stdout；输出被截断时再显示截断提示。decode 若得到非 UTF-8 字节，页面显示 hex。运行失败时，页面只显示一条可读错误。输入不合法时说明该格式无效；超时、未安装或这次没跑成时显示对应说明。不回显底层命令的 Try 说明或 plugin 失败原文。目录或运行请求失败时，页面给出可刷新或重试的提示。
+运行成功后，页面显示 stdout；输出被截断时再显示截断提示。decode 若得到非 UTF-8 字节，页面显示 hex。结果框和输入框里的超长字符串会自动换行，没有空格的连续文本也会折到下一行。运行失败时，页面只显示一条可读错误。输入不合法时说明该格式无效；超时、未安装或这次没跑成时显示对应说明。不回显底层命令的 Try 说明或 plugin 失败原文。目录或运行请求失败时，页面给出可刷新或重试的提示。
 
 | 路径 | 作用 |
 |------|------|
 | `GET /` | 共用壳；右侧提示从左侧选择命令 |
-| `GET /tools/{id}` | 共用壳；右侧为该命令的参数表单 |
+| `GET /tools/{tool}/{id}` | 共用壳；右侧为该能力页面。`tool` 是插件名。`id` 可以是能力 ID（例如 `/tools/coder/yaml.format`），也可以是编码格式名（例如 `/tools/coder/base64`） |
 | `GET /api/v1/tools` | 已发现的 coder 操作及 Spec |
 | `GET /api/v1/tools/{id}` | 单个 Spec |
 | `POST /api/v1/tools/{id}/run` | 把页面输入交给对应 coder 操作 |

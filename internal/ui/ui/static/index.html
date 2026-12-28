@@ -27,6 +27,25 @@
         <h1 id="title">Tool</h1>
         <p id="description"></p>
         <form id="tool-form"></form>
+        <div id="codec-panel" hidden>
+          <div class="codec-panes">
+            <div class="codec-pane">
+              <label class="field" for="codec-plain">Plain text</label>
+              <textarea id="codec-plain" rows="10" wrap="soft"></textarea>
+            </div>
+            <div class="codec-pane">
+              <label class="field" for="codec-encoded">Encoded</label>
+              <textarea id="codec-encoded" rows="10" wrap="soft"></textarea>
+            </div>
+          </div>
+          <div id="codec-modes"></div>
+          <div class="codec-actions">
+            <button type="button" id="codec-encode">Encode →</button>
+            <button type="button" id="codec-decode">← Decode</button>
+            <button type="button" id="codec-swap">Swap</button>
+          </div>
+          <p id="codec-error" class="codec-error" hidden></p>
+        </div>
         <pre id="result"></pre>
       </div>
     </main>

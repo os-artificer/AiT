@@ -95,6 +95,14 @@ add("tool-panel", "div");
 add("title", "h1");
 add("description", "p");
 add("tool-form", "form");
+add("codec-panel", "div");
+add("codec-plain", "textarea");
+add("codec-encoded", "textarea");
+add("codec-modes", "div");
+add("codec-encode", "button");
+add("codec-decode", "button");
+add("codec-swap", "button");
+add("codec-error", "p");
 add("result", "pre");
 
 global.document = {
@@ -124,9 +132,12 @@ global.history = {
   pushState: function (_state, _title, url) {
     global.location.pathname = String(url);
   },
+  replaceState: function (_state, _title, url) {
+    global.location.pathname = String(url);
+  },
 };
 
-global.location = { pathname: scenario === "run-once" ? "/tools/img" : "/" };
+global.location = { pathname: scenario === "run-once" ? "/tools/img/img" : "/" };
 
 const nativeFetch = global.fetch;
 let runCalls = 0;

@@ -113,6 +113,8 @@ func (s *Server) handleRunTool(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), uiconst.RunTimeout)
 	defer cancel()
 	result, err := t.Run(ctx, in)
+	// Product adapters return a nil error and put readable failures in Result["error"].
+	// A non-nil Run error is an unexpected adapter failure.
 	if err != nil {
 		writeAPIError(w, http.StatusBadRequest, errRunFailed)
 		return
@@ -142,11 +144,35 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleToolPage(w http.ResponseWriter, r *http.Request) {
-	if _, ok := s.reg.Lookup(r.PathValue(pathIDKey)); !ok {
+	if !s.toolPageOK(r.PathValue(pathToolKey), r.PathValue(pathIDKey)) {
 		writeHTMLError(w, http.StatusNotFound, errUnknownTool)
 		return
 	}
 	writeStatic(w, ui.IndexHTML)
+}
+
+func (s *Server) toolPageOK(toolName, id string) bool {
+	if t, ok := s.reg.Lookup(id); ok && t.Spec().Tool == toolName {
+		return true
+	}
+	return s.hasCodecGroup(toolName, id)
+}
+
+func (s *Server) hasCodecGroup(toolName, group string) bool {
+	encode := false
+	decode := false
+	for _, spec := range s.reg.List() {
+		if spec.Tool != toolName || spec.Group != group {
+			continue
+		}
+		if spec.ID == group+".encode" {
+			encode = true
+		}
+		if spec.ID == group+".decode" {
+			decode = true
+		}
+	}
+	return encode && decode
 }
 
 func (s *Server) routes() http.Handler {

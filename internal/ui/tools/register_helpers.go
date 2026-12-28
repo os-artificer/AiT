@@ -25,22 +25,22 @@ import (
 	"github.com/os-artificer/AiT/internal/ui/tools/coder"
 )
 
-// RegisterAll discovers the coder plugin and registers its UI capabilities on reg.
-// ctx is passed to plugin discovery. reg must be non-nil.
+// RegisterAll looks up the coder plugin and registers its UI capabilities on reg.
+// ctx is unused; Lookup triggers Discover, which ignores the caller's ctx. reg must be non-nil.
 // Returns a duplicate-id or invalid-kind error from Registry.Register.
-// coder expands into dedicated encode, decode, and format capabilities. Other plugins are skipped.
-// If coder is missing, the catalog stays empty. A newly installed coder appears after the next serve start.
+// coder expands into dedicated encode, decode, and format capabilities.
+// If coder is missing or not allowed, the catalog stays empty. A newly installed coder appears after the next serve start.
 func RegisterAll(ctx context.Context, reg *tool.Registry) error {
-	for _, found := range discoverFn(ctx) {
-		if found.Manifest.Name != toolname.Coder {
-			continue
-		}
-		if !aitrun.Allowed(found.Manifest.Name) || !aitrun.Allowed(found.Manifest.Binary) {
-			continue
-		}
-		return registerCoder(reg)
+	_ = ctx
+
+	found, ok := lookupFn(toolname.Coder)
+	if !ok {
+		return nil
 	}
-	return nil
+	if !aitrun.Allowed(found.Manifest.Name) || !aitrun.Allowed(found.Manifest.Binary) {
+		return nil
+	}
+	return registerCoder(reg)
 }
 
 func registerCoder(reg *tool.Registry) error {

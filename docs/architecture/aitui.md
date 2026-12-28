@@ -36,17 +36,17 @@ cmd/ui/main.go
 | `serve` | Cobra 命令，无 OCP registry |
 | 其他 | errhint + Try |
 
-`serve` 启动时调用 `tools.RegisterAll`，由它执行一次 `aitplugin.Discover`。之后新装的插件要重启服务才可见。`aitui` 不得调用 `pluginbin.SetRunner`。捕获输出走 `pluginbin.ExecCaptured`，不经过 `ait>` 的 TTY runner。
+`serve` 启动时调用 `tools.RegisterAll`，由它经 `aitplugin.Lookup("coder")` 查找插件（内部仍触发一次 `Discover`）。之后新装的插件要重启服务才可见。`aitui` 不得调用 `pluginbin.SetRunner`。捕获输出走 `pluginbin.ExecCaptured`，不经过 `ait>` 的 TTY runner。
 
 ## 命令目录
 
 每个目录项实现 `tool.Tool`：`Spec` 与 `Run`。`Kind` 只允许 `external_ait`。重复 ID 或非法 Kind 注册失败。HTTP 路由按 ID 查找，不按命令名 `switch`。
 
-`RegisterAll` 遍历发现结果，只登记 `coder`。`coder` 展开成专用能力，ID 形如 `base64.encode`、`url.decode`、`json.format`。`Spec.Tool` 是插件工具名，`Spec.Group` 是 coder 能力所属格式。coder 表单字段是 `input`，以及 `json` 的 `minify`、`url` 的 `mode`。`Run` 把 `input` 写入 coder stdin，argv 只含命令和旗标。`aitrun` 只允许 `coder`，捕获输出时使用 `internal/ui/outcap`。`aitrun` 把目标插件名写入 `AIT_PLUGIN_CMD`。
+`RegisterAll` 经 `Lookup("coder")` 查找已发现插件。命中且 `aitrun` 允许其 name 与 binary 时，把 `coder` 展开成专用能力，ID 形如 `base64.encode`、`url.decode`、`json.format`。未命中或 binary 不在白名单时目录为空。`Spec.Tool` 是插件工具名，`Spec.Group` 是 coder 能力所属格式。coder 表单字段是 `input`，以及 `json` 的 `minify`、`url` 的 `mode`。`Run` 把 `input` 写入 coder stdin，argv 只含命令和旗标。产品路径上适配器返回 nil error，失败写在 `Result["error"]`，HTTP 仍是 200。`t.Run` 返回非 nil error 时按意外失败返回 400。`aitrun` 只允许 `coder`，并在执行前再检查 manifest name 与 binary，捕获输出时使用 `internal/ui/outcap`。`aitrun` 把目标插件名写入 `AIT_PLUGIN_CMD`。
 
 单次请求有超时。运行失败时，coder 适配器把底层 stderr 和 plugin 失败原文收成一条可读错误，页面不回显 Try 说明或 `plugin "coder" failed`。decode 只有在 coder 报出 `internal/pkg/coderfail` 里的对应首行时才显示输入不合法；超时、未安装和其他失败分别显示超时、未安装或这次没跑成。`aitcoder` 与 `aitui` 共用这些首行常量。`base2` / `bin`、`base8` / `oct`、`base16` / `hex` 的 decode 把输入原样交给 `aitcoder`，因此接受 `0b`、`0o`、`0x` 前缀。
 
-`GET /` 与 `GET /tools/{id}` 返回同一份壳页面。左侧导航读取 `/api/v1/tools`。顶部下拉框只列出 `coder`。下面只列出该工具的能力，不显示 `kind`。能力按常用程度排列，越常用越靠前：`json`、`yaml`、`base64`、`hex`、`url`、`base64url`、`base16`、`base32`、`bin`、`base2`、`oct`、`base8`。侧栏里分组标题和能力名称共用同一条左边线。下拉框左边与 `Tool` 的 `T` 对齐。能力名称比下拉框左边靠右 2 个字符。能力列表在侧栏内滚动，`Tool` 和下拉框留在顶部。右侧按路径显示欢迎说明或 coder 专用表单。成功时显示 stdout 或 hex（非 UTF-8 stdout）以及截断标记；失败时只显示可读错误。
+`GET /` 与 `GET /tools/{tool}/{id}` 返回同一份壳页面。`tool` 必须与 Spec.Tool 一致。`id` 可以是能力 ID（例如 `/tools/coder/yaml.format`），也可以是同时登记了 `encode` 与 `decode` 的格式名（例如 `/tools/coder/base64`）。打开 `/tools/coder/base64.encode` 或 `/tools/coder/base64.decode` 时，页面改写到对应格式页。旧路径 `/tools/{id}` 返回 404。左侧导航读取 `/api/v1/tools`，页面用这份 list 里的 Spec 打开能力，不再按 ID 再取一次。顶部下拉框只列出 `coder`。下面只列出该工具的能力，不显示 `kind`。侧栏按动作分成 `Format` 与 `Encode / Decode`。`Format` 列出 `json`、`yaml`。`Encode / Decode` 按常用程度列出 `base64`、`hex`、`url`、`base64url`、`base16`、`base32`、`bin`、`base2`、`oct`、`base8`。每项只显示格式名。编码类格式在侧栏合成一个入口。下拉框左边与 `Tool` 的 `T` 对齐。能力列表在侧栏内滚动，`Tool` 和下拉框留在顶部。右侧按路径显示欢迎说明、format 表单，或编码页的左右对照与 Encode / Decode / Swap。成功时显示 stdout 或 hex（非 UTF-8 stdout）以及截断标记；失败时只显示可读错误。结果框和输入框自动换行，超长无空格字符串也会折行。
 
 ## HTTP
 

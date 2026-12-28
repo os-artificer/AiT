@@ -60,6 +60,18 @@ func TestRun_RejectsUIAndMissing(t *testing.T) {
 	}
 }
 
+func TestRun_RejectsDisallowedBinary(t *testing.T) {
+	ResetForTest()
+	t.Cleanup(ResetForTest)
+	SetLookupForTest(func(string) (aitplugin.Plugin, bool) {
+		return aitplugin.Plugin{Path: "/unused", Manifest: aitplugin.Manifest{Name: "coder", Binary: "aitssh"}}, true
+	})
+	_, err := Run(context.Background(), "coder", nil, "")
+	if err == nil || !strings.Contains(err.Error(), `plugin "coder" is not allowed`) {
+		t.Fatalf("binary err=%v", err)
+	}
+}
+
 // TestRun_PassesArgsAndStdin covers WT5d for aitrun.
 func TestRun_PassesArgsAndStdin(t *testing.T) {
 	ResetForTest()

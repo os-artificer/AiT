@@ -55,9 +55,9 @@ async function readJSON(url, options) {
 
 function onToolSelect() {
   selectedTool = document.getElementById("tool-select").value;
-  const first = firstToolID(selectedTool);
+  const first = firstToolSpec(selectedTool);
   if (first) {
-    history.pushState({}, "", "/tools/" + encodeURIComponent(first));
+    history.pushState({}, "", "/tools/" + encodeURIComponent(first.tool) + "/" + encodeURIComponent(first.id));
   } else {
     history.pushState({}, "", "/");
   }
@@ -96,7 +96,7 @@ function renderToolSelect() {
 
 function renderNav() {
   const root = document.getElementById("tool-nav");
-  const current = currentToolID();
+  const current = currentRoute();
   root.innerHTML = "";
   if (!Array.isArray(catalogTools) || catalogTools.length === 0) {
     root.textContent = "No tools registered.";
@@ -111,25 +111,53 @@ function renderNav() {
   }
   const groups = {};
   const order = [];
+  const formatSpecs = [];
+  const otherSpecs = [];
   for (const spec of specs) {
     const group = spec.group || "";
     if (!groups[group]) {
-      groups[group] = [];
+      groups[group] = true;
       order.push(group);
     }
-    groups[group].push(spec);
+    if (actionName(spec.id) === "format") {
+      formatSpecs.push(spec);
+      continue;
+    }
+    if (!hasCodecGroup(selectedTool, group)) {
+      otherSpecs.push(spec);
+    }
   }
-  const names = orderedGroups(groupsFromList(order));
-  for (const group of names) {
-    if (group) {
-      const heading = document.createElement("h2");
-      heading.className = "group";
-      heading.textContent = group;
-      root.appendChild(heading);
+  const codecGroups = [];
+  for (const group of orderedGroups(groupsFromList(order))) {
+    if (hasCodecGroup(selectedTool, group)) {
+      codecGroups.push(group);
     }
-    for (const spec of groups[group]) {
-      root.appendChild(capabilityLink(spec, current));
+  }
+  appendNavSection(root, "Format", formatSpecs, current, capabilityLink);
+  if (codecGroups.length > 0) {
+    const heading = document.createElement("h2");
+    heading.className = "group";
+    heading.textContent = "Encode / Decode";
+    root.appendChild(heading);
+    for (const group of codecGroups) {
+      root.appendChild(codecLink(selectedTool, group, current));
     }
+  }
+  for (const spec of otherSpecs) {
+    root.appendChild(capabilityLink(spec, current));
+  }
+}
+
+function appendNavSection(root, title, specs, current, makeLink) {
+  if (specs.length === 0) {
+    return;
+  }
+  const heading = document.createElement("h2");
+  heading.className = "group";
+  heading.textContent = title;
+  root.appendChild(heading);
+  for (const spec of specs) {
+    root.appendChild(makeLink(spec, current));
   }
 }
 
@@ -143,18 +171,32 @@ function groupsFromList(order) {
 
 function capabilityLink(spec, current) {
   const link = document.createElement("a");
-  link.className = "tool-link" + (spec.id === current ? " is-active" : "");
-  link.href = "/tools/" + encodeURIComponent(spec.id);
+  const active = spec.tool === current.tool && spec.id === current.id;
+  link.className = "tool-link" + (active ? " is-active" : "");
+  link.href = "/tools/" + encodeURIComponent(spec.tool) + "/" + encodeURIComponent(spec.id);
   link.addEventListener("click", onNavClick);
   const title = document.createElement("span");
   title.className = "tool-title";
-  title.textContent = spec.title;
-  const id = document.createElement("span");
-  id.className = "tool-id";
-  id.textContent = spec.id;
+  title.textContent = spec.group || spec.title || spec.id;
   link.appendChild(title);
-  link.appendChild(id);
   return link;
+}
+
+function codecLink(toolName, group, current) {
+  const link = document.createElement("a");
+  const active = toolName === current.tool && codecRouteActive(group, current.id);
+  link.className = "tool-link" + (active ? " is-active" : "");
+  link.href = "/tools/" + encodeURIComponent(toolName) + "/" + encodeURIComponent(group);
+  link.addEventListener("click", onNavClick);
+  const title = document.createElement("span");
+  title.className = "tool-title";
+  title.textContent = group;
+  link.appendChild(title);
+  return link;
+}
+
+function codecRouteActive(group, id) {
+  return id === group || id === group + ".encode" || id === group + ".decode";
 }
 
 function visibleToolNames() {
@@ -202,11 +244,11 @@ function orderedGroups(groups) {
   return names;
 }
 
-function firstToolID(name) {
+function firstToolSpec(name) {
   const specs = (catalogTools || []).filter(function (spec) {
     return spec.tool === name;
   }).sort(compareActions);
-  return specs.length ? specs[0].id : "";
+  return specs.length ? specs[0] : null;
 }
 
 function compareActions(a, b) {
@@ -241,41 +283,60 @@ function onNavClick(event) {
 }
 
 async function renderRoute() {
-  const id = currentToolID();
+  const route = currentRoute();
   document.getElementById("page-path").textContent = location.pathname;
-  if (id) {
-    selectedTool = groupFromID(id) || selectedTool;
+  if (route.tool) {
+    selectedTool = route.tool;
   }
   renderToolSelect();
   renderNav();
-  if (!id) {
+  if (!route.id) {
     showHome();
     return;
   }
-  await showTool(id);
+  await showTool(route);
 }
 
-function currentToolID() {
-  if (location.pathname.indexOf("/tools/") !== 0) {
-    return "";
+function currentRoute() {
+  const parts = String(location.pathname || "").split("/");
+  if (parts.length !== 4 || parts[0] !== "" || parts[1] !== "tools" || !parts[2] || !parts[3]) {
+    return { tool: "", id: "" };
   }
-  return decodeURIComponent(location.pathname.replace(/^\/tools\//, ""));
-}
-
-function groupFromID(id) {
-  if (!Array.isArray(catalogTools)) {
-    return "";
-  }
-  for (const spec of catalogTools) {
-    if (spec.id === id && spec.tool) {
-      return spec.tool;
-    }
-  }
-  return "";
+  return {
+    tool: decodeURIComponent(parts[2]),
+    id: decodeURIComponent(parts[3]),
+  };
 }
 
 function currentGroup() {
-  return groupFromID(currentToolID());
+  return currentRoute().tool;
+}
+
+function findSpec(toolName, id) {
+  if (!Array.isArray(catalogTools)) {
+    return null;
+  }
+  for (const spec of catalogTools) {
+    if (spec.tool === toolName && spec.id === id) {
+      return spec;
+    }
+  }
+  return null;
+}
+
+function hasCodecGroup(toolName, group) {
+  return Boolean(findSpec(toolName, group + ".encode") && findSpec(toolName, group + ".decode"));
+}
+
+function codecPage(route) {
+  const spec = findSpec(route.tool, route.id);
+  if (spec && (actionName(spec.id) === "encode" || actionName(spec.id) === "decode") && hasCodecGroup(spec.tool, spec.group)) {
+    return { tool: spec.tool, group: spec.group };
+  }
+  if (hasCodecGroup(route.tool, route.id)) {
+    return { tool: route.tool, group: route.id };
+  }
+  return null;
 }
 
 function showHome() {
@@ -292,33 +353,34 @@ function showHome() {
   copy.textContent = "Select a tool above. The list below shows that tool's capabilities.";
 }
 
-async function showTool(id) {
+async function showTool(route) {
   document.getElementById("home-panel").hidden = true;
   document.getElementById("tool-panel").hidden = false;
-  let spec;
-  try {
-    spec = await readJSON("/api/v1/tools/" + encodeURIComponent(id));
-  } catch (err) {
-    document.getElementById("title").textContent = "Could not load this tool";
-    document.getElementById("description").textContent = "";
-    document.getElementById("tool-form").innerHTML = "";
-    document.getElementById("result").textContent = "Refresh and try again.";
+  const codec = codecPage(route);
+  if (codec) {
+    showCodec(codec);
     return;
   }
-  if (!spec || spec.error) {
+  const spec = findSpec(route.tool, route.id);
+  if (!spec) {
     document.getElementById("title").textContent = "Unknown tool";
     document.getElementById("description").textContent = "";
     document.getElementById("tool-form").innerHTML = "";
-    document.getElementById("result").textContent = spec && spec.error ? String(spec.error) : "";
+    document.getElementById("codec-panel").hidden = true;
+    document.getElementById("result").hidden = false;
+    document.getElementById("result").textContent = "";
     return;
   }
   selectedTool = spec.tool || currentGroup();
   renderToolSelect();
   renderNav();
-  document.title = selectedTool + " · " + (spec.title || id);
+  document.title = selectedTool + " · " + (spec.title || route.id);
   document.getElementById("title").textContent = capabilityTitle(spec);
   document.getElementById("description").textContent = spec.description || "";
+  document.getElementById("codec-panel").hidden = true;
+  document.getElementById("result").hidden = false;
   const form = document.getElementById("tool-form");
+  form.hidden = false;
   form.innerHTML = "";
   document.getElementById("result").textContent = "";
   for (const field of spec.fields || []) {
@@ -345,7 +407,7 @@ async function showTool(id) {
     }
     button.disabled = true;
     try {
-      const body = await readJSON("/api/v1/tools/" + encodeURIComponent(id) + "/run", {
+      const body = await readJSON("/api/v1/tools/" + encodeURIComponent(spec.id) + "/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -356,6 +418,128 @@ async function showTool(id) {
     }
     button.disabled = false;
   };
+}
+
+function showCodec(page) {
+  selectedTool = page.tool || currentGroup();
+  renderToolSelect();
+  renderNav();
+  const href = "/tools/" + encodeURIComponent(page.tool) + "/" + encodeURIComponent(page.group);
+  if (location.pathname !== href) {
+    history.replaceState({}, "", href);
+    document.getElementById("page-path").textContent = location.pathname;
+  }
+  document.title = selectedTool + " · " + page.group;
+  document.getElementById("title").textContent = page.group;
+  document.getElementById("description").textContent = "Encode or decode on this page. The two sides convert into each other.";
+  document.getElementById("tool-form").hidden = true;
+  document.getElementById("tool-form").innerHTML = "";
+  document.getElementById("result").hidden = true;
+  document.getElementById("result").textContent = "";
+  document.getElementById("codec-panel").hidden = false;
+  document.getElementById("codec-plain").value = "";
+  document.getElementById("codec-encoded").value = "";
+  setCodecError("");
+  renderCodecModes(page);
+  bindCodecActions(page);
+}
+
+function renderCodecModes(page) {
+  const root = document.getElementById("codec-modes");
+  root.innerHTML = "";
+  appendCodecMode(root, findSpec(page.tool, page.group + ".encode"), "codec-encode-mode", "Encode mode");
+  appendCodecMode(root, findSpec(page.tool, page.group + ".decode"), "codec-decode-mode", "Decode mode");
+}
+
+function appendCodecMode(root, spec, id, labelText) {
+  const field = modeField(spec);
+  if (!field) {
+    return;
+  }
+  const label = document.createElement("label");
+  label.className = "field";
+  label.textContent = labelText;
+  label.htmlFor = id;
+  root.appendChild(label);
+  const select = renderField(field);
+  select.id = id;
+  root.appendChild(select);
+}
+
+function modeField(spec) {
+  if (!spec || !Array.isArray(spec.fields)) {
+    return null;
+  }
+  for (const field of spec.fields) {
+    if (field.name === "mode") {
+      return field;
+    }
+  }
+  return null;
+}
+
+function bindCodecActions(page) {
+  document.getElementById("codec-encode").onclick = function () {
+    runCodec(page, "encode");
+  };
+  document.getElementById("codec-decode").onclick = function () {
+    runCodec(page, "decode");
+  };
+  document.getElementById("codec-swap").onclick = swapCodec;
+}
+
+function swapCodec() {
+  const plain = document.getElementById("codec-plain");
+  const encoded = document.getElementById("codec-encoded");
+  const value = plain.value;
+  plain.value = encoded.value;
+  encoded.value = value;
+  setCodecError("");
+}
+
+async function runCodec(page, action) {
+  const encodeBtn = document.getElementById("codec-encode");
+  const decodeBtn = document.getElementById("codec-decode");
+  if (encodeBtn.disabled || decodeBtn.disabled) {
+    return;
+  }
+  const spec = findSpec(page.tool, page.group + "." + action);
+  if (!spec) {
+    setCodecError("Unknown tool");
+    return;
+  }
+  const source = action === "encode" ? document.getElementById("codec-plain") : document.getElementById("codec-encoded");
+  const target = action === "encode" ? document.getElementById("codec-encoded") : document.getElementById("codec-plain");
+  const payload = { input: source.value };
+  const mode = document.getElementById(action === "encode" ? "codec-encode-mode" : "codec-decode-mode");
+  if (mode) {
+    payload.mode = mode.value;
+  }
+  encodeBtn.disabled = true;
+  decodeBtn.disabled = true;
+  setCodecError("");
+  try {
+    const body = await readJSON("/api/v1/tools/" + encodeURIComponent(spec.id) + "/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (body && body.error) {
+      setCodecError(String(body.error));
+    } else {
+      target.value = formatResult(body);
+    }
+  } catch (err) {
+    setCodecError("The request failed. Try again.");
+  }
+  encodeBtn.disabled = false;
+  decodeBtn.disabled = false;
+}
+
+function setCodecError(text) {
+  const el = document.getElementById("codec-error");
+  el.hidden = !text;
+  el.textContent = text || "";
 }
 
 function capabilityTitle(spec) {
@@ -410,6 +594,7 @@ function renderField(field) {
     area.id = field.name;
     area.name = field.name;
     area.rows = 8;
+    area.wrap = "soft";
     if (field.default) {
       area.value = field.default;
     }

@@ -1235,7 +1235,7 @@ aitssh hostA                    # 无 --save
 | WT5d | `aitrun` 把页面参数和 stdin 传给 coder | `TestRun_PassesArgsAndStdin` |
 | WT5e | 外部执行输出超过上限时被截断 | `TestRun_TruncatesOutput` |
 | WT6 | JSON 请求体拒绝尾随内容；超过上限返回 413 | `TestRun_RejectsTrailingJSONAndLargeBody` |
-| WT9 | 共用壳能列出 coder 操作，并用 JSON 提交一次运行。目录失败、目录 JSON 无法解析、以及 Run 进行中再次提交，页面分别给出失败提示且只发出一次运行请求 | `TestUI_CatalogAndToolPage`、`TestAPI_ListAndUnknown`、`TestUI_PageFailurePaths` |
+| WT9 | 共用壳能列出 coder 操作，并用 JSON 提交一次运行。能力页路径是 `/tools/{tool}/{id}`。编码格式页路径可以是 `/tools/{tool}/{group}`。结果框和输入框自动换行。侧栏按 `Format` 与 `Encode / Decode` 分组，每项只显示格式名。目录失败、目录 JSON 无法解析、以及 Run 进行中再次提交，页面分别给出失败提示且只发出一次运行请求 | `TestUI_CatalogAndToolPage`、`TestAPI_ListAndUnknown`、`TestUI_PageFailurePaths`、`TestUI_CodecGroupPage` |
 | WT10 | 发现 `coder` 后登记专用能力；不必改 HTTP 路由表。未发现 `coder` 时目录为空 | `TestRegisterAll_DiscoveredPlugins`、`TestRegisterAll_MissingCoder` |
 | WT11 | `cmd/ui/main.go` 调用 `appinit.MustInit` | `TestAppinit_MainsCallMustInit` |
 | WT12 | Agent `ExecToolbox` 仍拒绝 `ui`；`ClassifyToolbox("ui serve")` 不是 Read | `TestExecToolbox_RejectsUI`、`TestClassify_ToolboxRead` |

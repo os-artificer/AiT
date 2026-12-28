@@ -19,4 +19,4 @@ package tools
 
 import "github.com/os-artificer/AiT/internal/pkg/aitplugin"
 
-var discoverFn = aitplugin.Discover
+var lookupFn = aitplugin.Lookup

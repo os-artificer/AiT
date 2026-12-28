@@ -30,7 +30,7 @@ import (
 
 const listenExplain = "aitui serve only binds a loopback IP and port."
 
-// Serve registers discovered AiT commands and listens until ctx is cancelled.
+// Serve looks up the coder plugin, registers its UI capabilities, and listens until ctx is cancelled.
 // ctx cancel stops the HTTP server. listen is empty for the default loopback address.
 // stdout receives the bound URL. Returns a listen validation error, a register error, or a serve error.
 func Serve(ctx context.Context, listen string, stdout io.Writer) error {

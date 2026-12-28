@@ -34,6 +34,7 @@ import (
 )
 
 const stubToolID = "img"
+const stubToolName = "img"
 
 type stubTool struct{}
 
@@ -42,6 +43,7 @@ func (stubTool) Spec() tool.Spec {
 		ID:    stubToolID,
 		Title: "aitimg",
 		Kind:  tool.KindExternalAIT,
+		Tool:  stubToolName,
 		Fields: []tool.Field{
 			{Name: "args", Label: "Arguments", Type: tool.FieldTextarea},
 		},
@@ -141,9 +143,17 @@ func TestAPI_ListAndUnknown(t *testing.T) {
 	if missingRun.Code != http.StatusNotFound {
 		t.Fatalf("missing run=%d", missingRun.Code)
 	}
-	missingPage := doReq(t, h, http.MethodGet, "/tools/nope", "127.0.0.1:8765", "", "", "")
+	missingPage := doReq(t, h, http.MethodGet, "/tools/"+stubToolName+"/nope", "127.0.0.1:8765", "", "", "")
 	if missingPage.Code != http.StatusNotFound {
 		t.Fatalf("missing page=%d", missingPage.Code)
+	}
+	legacyPage := doReq(t, h, http.MethodGet, "/tools/"+stubToolID, "127.0.0.1:8765", "", "", "")
+	if legacyPage.Code != http.StatusNotFound {
+		t.Fatalf("legacy page=%d", legacyPage.Code)
+	}
+	wrongToolPage := doReq(t, h, http.MethodGet, "/tools/nope/"+stubToolID, "127.0.0.1:8765", "", "", "")
+	if wrongToolPage.Code != http.StatusNotFound {
+		t.Fatalf("wrong tool page=%d", wrongToolPage.Code)
 	}
 }
 
@@ -167,13 +177,21 @@ func TestUI_CatalogAndToolPage(t *testing.T) {
 	if !strings.Contains(index.Header().Get("Content-Security-Policy"), "script-src 'self'") {
 		t.Fatalf("csp=%q", index.Header().Get("Content-Security-Policy"))
 	}
-	page := doReq(t, h, http.MethodGet, "/tools/img", "127.0.0.1:8765", "", "", "")
+	page := doReq(t, h, http.MethodGet, "/tools/"+stubToolName+"/"+stubToolID, "127.0.0.1:8765", "", "", "")
 	pageBody := page.Body.String()
 	if page.Code != http.StatusOK || !strings.Contains(pageBody, `id="tool-nav"`) {
 		t.Fatalf("tool page=%d", page.Code)
 	}
 	if strings.Contains(pageBody, "<script>bootShell") {
 		t.Fatalf("tool page still has inline bootShell")
+	}
+	css := doReq(t, h, http.MethodGet, "/static/app.css", "127.0.0.1:8765", "", "", "")
+	cssBody := css.Body.String()
+	if css.Code != http.StatusOK || !strings.Contains(cssBody, "white-space: pre-wrap") || !strings.Contains(cssBody, "overflow-wrap: anywhere") {
+		t.Fatalf("css wrap=%d %s", css.Code, cssBody)
+	}
+	if !strings.Contains(cssBody, "padding: 0.38rem 0.6rem 0.38rem 0.7rem") {
+		t.Fatalf("css missing compact capability row=%s", cssBody)
 	}
 	js := doReq(t, h, http.MethodGet, "/static/app.js", "127.0.0.1:8765", "", "", "")
 	if js.Code != http.StatusOK || !strings.Contains(js.Body.String(), "application/json") || !strings.Contains(js.Body.String(), "formatResult") {
@@ -182,6 +200,27 @@ func TestUI_CatalogAndToolPage(t *testing.T) {
 	jsBody := js.Body.String()
 	if !strings.Contains(jsBody, "tool-select") || !strings.Contains(jsBody, "spec.tool") || strings.Contains(jsBody, "spec.kind") {
 		t.Fatalf("js catalog grouping=%s", jsBody)
+	}
+	if strings.Contains(jsBody, `readJSON("/api/v1/tools/" + encodeURIComponent(id));`) {
+		t.Fatalf("js still GETs tool by id=%s", jsBody)
+	}
+	if !strings.Contains(jsBody, `"/run"`) {
+		t.Fatalf("js missing run fetch=%s", jsBody)
+	}
+	if !strings.Contains(jsBody, `"/tools/" + encodeURIComponent(spec.tool) + "/" + encodeURIComponent(spec.id)`) {
+		t.Fatalf("js missing tool page path=%s", jsBody)
+	}
+	if !strings.Contains(jsBody, `"/tools/" + encodeURIComponent(toolName) + "/" + encodeURIComponent(group)`) {
+		t.Fatalf("js missing codec group path=%s", jsBody)
+	}
+	if !strings.Contains(jsBody, `"Format"`) || !strings.Contains(jsBody, `"Encode / Decode"`) {
+		t.Fatalf("js missing action sections=%s", jsBody)
+	}
+	if !strings.Contains(pageBody, `id="codec-panel"`) {
+		t.Fatalf("tool page missing codec panel")
+	}
+	if strings.Contains(jsBody, `"/tools/" + encodeURIComponent(spec.id)`) {
+		t.Fatalf("js still uses legacy tool page path=%s", jsBody)
 	}
 	if !strings.Contains(jsBody, "bootShell();") {
 		t.Fatalf("js missing boot=%s", jsBody)

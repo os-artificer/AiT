@@ -46,6 +46,9 @@ func Run(ctx context.Context, plugin string, args []string, stdin string) (Resul
 	if !discovered {
 		return Result{}, fmt.Errorf("plugin %q is not installed", plugin)
 	}
+	if !Allowed(found.Manifest.Name) || !Allowed(found.Manifest.Binary) {
+		return Result{}, fmt.Errorf("plugin %q is not allowed as a UI command", plugin)
+	}
 
 	stdout := outcap.New(uiconst.MaxOutputBytes)
 	stderr := outcap.New(uiconst.MaxOutputBytes)
