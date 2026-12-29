@@ -35,6 +35,10 @@
 
 ## aitui
 
+- 【Added】`aitui` 编码页增加 `Clear`，一键清空 `Plain Text` 与 `Encoded`。
+- 【Changed】`aitui` 侧栏和能力页按规范专名显示格式名：`JSON`、`YAML`、`URL` 全大写，其余为 `Hex`、`Binary`、`Octal`、`Base64`、`Base32`、`Base16`、`Base8`、`Base2`、`Base64URL`。路径仍用小写 ID。
+- 【Changed】`aitui` 表单标签改为每个单词首字母大写，例如 `Plain Text`、`Encode Mode`、`Decode Mode`。
+- 【Changed】`aitui` 侧栏 `Encode / Decode` 依次列出 `Hex`、`Binary`、`Octal`、`URL`、`Base64`、`Base32`、`Base16`、`Base8`、`Base2`、`Base64URL`。
 - 【Changed】`aitui` HTTP 层改为 Gin。默认构建仍把页面资源打进二进制。`uidisk` 构建从解析后的可执行文件旁 `static/` 或 `--static-dir` 读取页面文件。
 - 【Changed】`aitui` 侧栏按 `Format` 与 `Encode / Decode` 分组，每项只显示格式名。
 - 【Changed】`aitui` 的结果框和输入框会自动换行，超长无空格字符串也会折行显示。

@@ -3,17 +3,31 @@ var selectedTool = "";
 var groupOrder = [
   "json",
   "yaml",
-  "base64",
   "hex",
-  "url",
-  "base64url",
-  "base16",
-  "base32",
   "bin",
-  "base2",
   "oct",
-  "base8"
+  "url",
+  "base64",
+  "base32",
+  "base16",
+  "base8",
+  "base2",
+  "base64url"
 ];
+var formatDisplayNames = {
+  json: "JSON",
+  yaml: "YAML",
+  hex: "Hex",
+  bin: "Binary",
+  oct: "Octal",
+  url: "URL",
+  base64: "Base64",
+  base32: "Base32",
+  base16: "Base16",
+  base8: "Base8",
+  base2: "Base2",
+  base64url: "Base64URL"
+};
 var actionOrder = ["encode", "decode", "format"];
 
 async function bootShell() {
@@ -177,7 +191,7 @@ function capabilityLink(spec, current) {
   link.addEventListener("click", onNavClick);
   const title = document.createElement("span");
   title.className = "tool-title";
-  title.textContent = spec.group || spec.title || spec.id;
+  title.textContent = formatDisplayName(spec.group || spec.title || spec.id);
   link.appendChild(title);
   return link;
 }
@@ -190,7 +204,7 @@ function codecLink(toolName, group, current) {
   link.addEventListener("click", onNavClick);
   const title = document.createElement("span");
   title.className = "tool-title";
-  title.textContent = group;
+  title.textContent = formatDisplayName(group);
   link.appendChild(title);
   return link;
 }
@@ -374,7 +388,7 @@ async function showTool(route) {
   selectedTool = spec.tool || currentGroup();
   renderToolSelect();
   renderNav();
-  document.title = selectedTool + " · " + (spec.title || route.id);
+  document.title = selectedTool + " · " + capabilityTitle(spec);
   document.getElementById("title").textContent = capabilityTitle(spec);
   document.getElementById("description").textContent = spec.description || "";
   document.getElementById("codec-panel").hidden = true;
@@ -429,8 +443,8 @@ function showCodec(page) {
     history.replaceState({}, "", href);
     document.getElementById("page-path").textContent = location.pathname;
   }
-  document.title = selectedTool + " · " + page.group;
-  document.getElementById("title").textContent = page.group;
+  document.title = selectedTool + " · " + formatDisplayName(page.group);
+  document.getElementById("title").textContent = formatDisplayName(page.group);
   document.getElementById("description").textContent = "Encode or decode on this page. The two sides convert into each other.";
   document.getElementById("tool-form").hidden = true;
   document.getElementById("tool-form").innerHTML = "";
@@ -447,8 +461,8 @@ function showCodec(page) {
 function renderCodecModes(page) {
   const root = document.getElementById("codec-modes");
   root.innerHTML = "";
-  appendCodecMode(root, findSpec(page.tool, page.group + ".encode"), "codec-encode-mode", "Encode mode");
-  appendCodecMode(root, findSpec(page.tool, page.group + ".decode"), "codec-decode-mode", "Decode mode");
+  appendCodecMode(root, findSpec(page.tool, page.group + ".encode"), "codec-encode-mode", "Encode Mode");
+  appendCodecMode(root, findSpec(page.tool, page.group + ".decode"), "codec-decode-mode", "Decode Mode");
 }
 
 function appendCodecMode(root, spec, id, labelText) {
@@ -486,6 +500,7 @@ function bindCodecActions(page) {
     runCodec(page, "decode");
   };
   document.getElementById("codec-swap").onclick = swapCodec;
+  document.getElementById("codec-clear").onclick = clearCodec;
 }
 
 function swapCodec() {
@@ -494,6 +509,12 @@ function swapCodec() {
   const value = plain.value;
   plain.value = encoded.value;
   encoded.value = value;
+  setCodecError("");
+}
+
+function clearCodec() {
+  document.getElementById("codec-plain").value = "";
+  document.getElementById("codec-encoded").value = "";
   setCodecError("");
 }
 
@@ -543,11 +564,25 @@ function setCodecError(text) {
 }
 
 function capabilityTitle(spec) {
-  const action = String(spec.title || "").toLowerCase();
+  const action = titleCaseWords(spec.title || "");
   if (spec.group) {
-    return spec.group + " " + action;
+    return formatDisplayName(spec.group) + " " + action;
   }
   return spec.tool || action;
+}
+
+function formatDisplayName(name) {
+  const key = String(name || "");
+  if (Object.prototype.hasOwnProperty.call(formatDisplayNames, key)) {
+    return formatDisplayNames[key];
+  }
+  return key;
+}
+
+function titleCaseWords(text) {
+  return String(text || "").toLowerCase().replace(/\b[a-z]/g, function (ch) {
+    return ch.toUpperCase();
+  });
 }
 
 function formatResult(body) {

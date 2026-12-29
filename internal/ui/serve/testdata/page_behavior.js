@@ -102,6 +102,7 @@ add("codec-modes", "div");
 add("codec-encode", "button");
 add("codec-decode", "button");
 add("codec-swap", "button");
+add("codec-clear", "button");
 add("codec-error", "p");
 add("result", "pre");
 

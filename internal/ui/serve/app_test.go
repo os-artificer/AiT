@@ -20,6 +20,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -226,8 +227,34 @@ func TestUI_CatalogAndToolPage(t *testing.T) {
 	if !strings.Contains(jsBody, `"Format"`) || !strings.Contains(jsBody, `"Encode / Decode"`) {
 		t.Fatalf("js missing action sections=%s", jsBody)
 	}
+	if err := codecNavOrder(jsBody); err != nil {
+		t.Fatal(err)
+	}
 	if !strings.Contains(pageBody, `id="codec-panel"`) {
 		t.Fatalf("tool page missing codec panel")
+	}
+	if !strings.Contains(pageBody, ">Plain Text</label>") || !strings.Contains(pageBody, ">Encoded</label>") {
+		t.Fatalf("codec labels=%s", pageBody)
+	}
+	if !strings.Contains(pageBody, `id="codec-clear"`) || !strings.Contains(pageBody, ">Clear</button>") {
+		t.Fatalf("codec page missing Clear=%s", pageBody)
+	}
+	if !strings.Contains(jsBody, "function clearCodec") {
+		t.Fatalf("js missing clearCodec=%s", jsBody)
+	}
+	if !strings.Contains(jsBody, `"Encode Mode"`) || !strings.Contains(jsBody, `"Decode Mode"`) {
+		t.Fatalf("js missing title-case mode labels=%s", jsBody)
+	}
+	if !strings.Contains(jsBody, "function formatDisplayName") {
+		t.Fatalf("js missing format display names=%s", jsBody)
+	}
+	for _, name := range []string{`"JSON"`, `"YAML"`, `"Hex"`, `"Binary"`, `"Octal"`, `"URL"`, `"Base64"`, `"Base32"`, `"Base16"`, `"Base8"`, `"Base2"`, `"Base64URL"`} {
+		if !strings.Contains(jsBody, name) {
+			t.Fatalf("js missing display name %s", name)
+		}
+	}
+	if strings.Contains(jsBody, `"BASE64"`) || strings.Contains(jsBody, `"HEX"`) || strings.Contains(jsBody, `"BIN"`) || strings.Contains(jsBody, `"OCT"`) {
+		t.Fatalf("js still uses all-caps format names=%s", jsBody)
 	}
 	if strings.Contains(jsBody, `"/tools/" + encodeURIComponent(spec.id)`) {
 		t.Fatalf("js still uses legacy tool page path=%s", jsBody)
@@ -306,4 +333,27 @@ func TestServe_PrintsBoundURL(t *testing.T) {
 	}
 	cancel()
 	t.Fatalf("url log=%q", out.String())
+}
+
+func codecNavOrder(jsBody string) error {
+	start := strings.Index(jsBody, "var groupOrder = [")
+	if start < 0 {
+		return fmt.Errorf("js missing groupOrder")
+	}
+	rest := jsBody[start:]
+	end := strings.Index(rest, "];")
+	if end < 0 {
+		return fmt.Errorf("js groupOrder is unterminated")
+	}
+	block := rest[:end]
+	want := []string{"json", "yaml", "hex", "bin", "oct", "url", "base64", "base32", "base16", "base8", "base2", "base64url"}
+	prev := -1
+	for _, name := range want {
+		i := strings.Index(block, `"`+name+`"`)
+		if i < 0 || i <= prev {
+			return fmt.Errorf("js groupOrder=%s", block)
+		}
+		prev = i
+	}
+	return nil
 }
