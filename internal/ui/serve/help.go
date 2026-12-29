@@ -33,10 +33,10 @@ func WriteHelp(w io.Writer) error {
 	if err := b.WriteIntro(uiconst.ServeShort); err != nil {
 		return err
 	}
-	if err := b.WriteUsage(toolname.UICLI("serve [--listen addr]")); err != nil {
+	if err := b.WriteUsage(toolname.UICLI("serve [--listen addr]" + staticHelpUsage())); err != nil {
 		return err
 	}
-	if err := b.WriteSection(pkghelpdoc.SectionFlags, serveHelpFlags); err != nil {
+	if err := b.WriteSection(pkghelpdoc.SectionFlags, serveHelpFlags+staticHelpFlags()); err != nil {
 		return err
 	}
 	if err := b.WriteExamples(

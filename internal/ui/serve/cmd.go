@@ -36,6 +36,7 @@ import (
 // Returns a listen validation error, a register error, or a serve error.
 func New() *cobra.Command {
 	var listen string
+	var staticDir string
 	cmd := &cobra.Command{
 		Use:   uiconst.CmdServe,
 		Short: uiconst.ServeShort,
@@ -46,10 +47,10 @@ func New() *cobra.Command {
 			}
 			ctx, stop := signal.NotifyContext(parent, os.Interrupt, syscall.SIGTERM)
 			defer stop()
-			return Serve(ctx, listen, cmd.OutOrStdout())
+			return Serve(ctx, listen, staticDir, cmd.OutOrStdout())
 		},
 	}
-	cmd.Flags().StringVar(&listen, uiconst.ListenFlag, "", "HTTP listen address (default "+uiconst.DefaultListen+")")
+	bindServeFlags(cmd, &listen, &staticDir)
 	cmd.SilenceUsage = true
 	cmd.Long = fmt.Sprintf("Run '%s --help' for usage and examples.", toolname.UICLI(uiconst.CmdServe))
 	pkghelpdoc.Bind(cmd, WriteHelp)

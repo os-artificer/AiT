@@ -1,4 +1,4 @@
-.PHONY: all build build-cross install install-git-hooks release-archives test vet fmt clean test-cross test-e2e test-e2e-smoke test-e2e-mock dupl check-generate nestscan
+.PHONY: all build build-cross build-ui-disk install install-git-hooks release-archives test test-ui-disk vet vet-ui-disk fmt clean test-cross test-cross-ui-disk test-e2e test-e2e-smoke test-e2e-mock dupl check-generate nestscan
 
 TOOLS     := aitssh aitimg aitlog aithost aitkeep aitui aitcoder ait
 BUILD_DIR := bin
@@ -154,12 +154,37 @@ install:
 test:
 	go test ./...
 
+test-ui-disk:
+	go test -tags uidisk ./internal/ui/...
+
+vet-ui-disk:
+	go vet -tags uidisk ./internal/ui/... ./cmd/ui
+
+build-ui-disk:
+	@mkdir -p $(BUILD_DIR)/static
+	go build -tags uidisk -o $(BUILD_DIR)/aitui ./cmd/ui
+	go build -tags uidisk -o $(BUILD_DIR)/aitui-disk ./cmd/ui
+	cp internal/ui/assets/static/index.html internal/ui/assets/static/app.js internal/ui/assets/static/app.css $(BUILD_DIR)/static/
+	@mkdir -p $(BUILD_DIR)/plugins/ui
+	ln -sfn ../../aitui $(BUILD_DIR)/plugins/ui/aitui 2>/dev/null || \
+		cp -f $(BUILD_DIR)/aitui $(BUILD_DIR)/plugins/ui/aitui 2>/dev/null || \
+		cp -f $(BUILD_DIR)/aitui.exe $(BUILD_DIR)/plugins/ui/aitui.exe
+	cp internal/pkg/aitplugin/manifests/aitui/plugin.json $(BUILD_DIR)/plugins/ui/plugin.json
+
 test-cross:
 	@set -e; \
 	for platform in $(CROSS_PLATFORMS); do \
 		os=$${platform%%/*}; arch=$${platform#*/}; \
 		echo ">> test-cross $$os/$$arch"; \
 		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch go build ./...; \
+	done
+
+test-cross-ui-disk:
+	@set -e; \
+	for platform in $(CROSS_PLATFORMS); do \
+		os=$${platform%%/*}; arch=$${platform#*/}; \
+		echo ">> test-cross-ui-disk $$os/$$arch"; \
+		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch go build -tags uidisk ./cmd/ui ./internal/ui/...; \
 	done
 
 check-generate:

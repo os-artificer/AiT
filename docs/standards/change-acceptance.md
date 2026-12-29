@@ -8,6 +8,12 @@
 make fmt && make vet && make test && make build && make test-cross && make check-generate
 ```
 
+`aitui` 的 `uidisk` 构建另须通过：
+
+```bash
+make vet-ui-disk && make test-ui-disk && make build-ui-disk && make test-cross-ui-disk
+```
+
 Agent 完成实现后须实际运行上述命令；失败须修复后再交付，并在回复中说明失败项。
 
 ## 总原则
@@ -904,6 +910,7 @@ Loopback mocks for required external services (no real hosts or personal infra).
 ## 验收勾选（PR / Agent 交付）
 
 - [ ] `make fmt && make vet && make test && make build && make test-cross && make check-generate`
+- [ ] `make vet-ui-disk && make test-ui-disk && make build-ui-disk && make test-cross-ui-disk`
 - [ ] PL1–PL15：osport / appinit / 能力矩阵（见 **PL\***；AH60 / KP5 Windows 部分已退役）
 - [ ] KP1–KP8：`aitkeep` ping、资源动作、重启预算、单实例、硬帽、CLI、官方插件 `keep`（见 **KP\***）
 - [ ] MS1–MS23：in-repo testenv-mock SSH+HTTP 成功与错误路径 + CI 全量 mock e2e（见 **MS\*** 明细；`docs/architecture/testenv-mock.md`）
@@ -1176,7 +1183,7 @@ aitssh hostA                    # 无 --save
 | FB* | `ailog` 无外部工具时 builtin 兜底 | `TestResolver_BuiltinNoLookPath`、`TestFileSource_Builtin`、`TestBuildJournalctlArgs` |
 | BI* | `internal/pkg/buildinfo` 三工具 version 共用 | `TestFormat_LdflagsWin`、`TestShort_DevFallback` |
 | KP* | `aitkeep` 常驻与资源限制 | `TestPing_PongAndNotFound`、`TestDecide_MemoryDoesNotThrottle`、`TestWatch_BudgetAndStableReset`、`TestReconcile_StaleGenerationKeepsRunning`、`TestCLI_Manifest` |
-| WT* | `aitui` 本机 UI 入口 | `TestValidateListen_LoopbackOnly`、`TestGuard_HostAndOrigin`、`TestRun_JSONContentType`、`TestRegisterAll_DiscoveredPlugins`、`TestCLI_HelpExamplesFooter`、`TestRun_PassesArgsAndStdin`、`TestCLI_ServeSIGTERM` |
+| WT* | `aitui` 本机 UI 入口 | `TestValidateListen_LoopbackOnly`、`TestGuard_HostAndOrigin`、`TestRun_JSONContentType`、`TestRegisterAll_DiscoveredPlugins`、`TestCLI_HelpExamplesFooter`、`TestRun_PassesArgsAndStdin`、`TestCLI_ServeSIGTERM`、`TestDirBeside_ResolvesPluginSymlink` |
 | CD* | `aitcoder` 本机编码与格式化 | `TestCLI_HelpExamplesFooter`、`TestCLI_Manifest`、`TestCLI_Base64RoundTrip`、`TestCLI_Base2RoundTrip`、`TestCLI_Base8RoundTrip`、`TestCLI_AliasMatchesPrimary`、`TestCLI_Base16RoundTrip`、`TestCLI_Base32RoundTrip`、`TestCLI_Base64URLRoundTrip`、`TestCLI_JSONPrettyAndMinify`、`TestCLI_YAMLFormat`、`TestCLI_InvalidInput`、`TestCLI_UnknownNestedCommand`、`TestCLI_TTYRejectsMissingArg`、`TestCLI_PipeStdin`、`TestOfficialPluginNames_ManifestsAligned` |
 | AG* | Agent Loop / agentcore（替代 A20–A22；含 AG-7…13 安全门） | `TestExecuteWriters_AgentRoutesLoop`、`TestPolicy_*`、`TestClassify_Chained*`、`TestRunBoundedCapture_*`、`TestWaitContinueOrExit_*`、`TestSetGetKey_AgentCommandTimeout` |
 | AT49 / AT57 | `ait agent`→Loop；顶层自由文本/`--plain`→errhint | `TestExecuteWriters_AgentRoutesLoop`、`TestRoute_UnknownFirstToken`、`TestExecuteWriters_FreeFormUnknown` |
@@ -1246,6 +1253,8 @@ aitssh hostA                    # 无 --save
 | WT17 | decode 执行失败不显示成输入不合法 | `TestRun_DecodeCrashIsNotInvalidInput` |
 | WT18 | 截断落在多字节字符中间时，合法 UTF-8 仍按文本返回 | `TestWriter_TruncatesAndKeepsUTF8` |
 | WT19 | 真实 `aitcoder` 经页面适配器完成一次 JSON format | `TestRun_RealCoderJSONFormat` |
+| WT20 | 默认构建把页面资源打进二进制；`uidisk` 构建不嵌入，从解析后的可执行文件旁 `static/` 或 `--static-dir` 读取。缺文件时启动失败 | `TestUI_CatalogAndToolPage`、`TestDirBeside_ResolvesPluginSymlink`、`TestOpen_RejectsMissingAndEscapedNames` |
+| WT21 | 默认 `aitui serve --help` 不含 `--static-dir`；`uidisk` 构建的帮助含 `--static-dir` | `TestCLI_HelpExamplesFooter` |
 
 ### CD* 明细（`aitcoder` / 包 `aicoder`）
 

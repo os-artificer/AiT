@@ -49,6 +49,10 @@ func TestCLI_HelpExamplesFooter(t *testing.T) {
 		if !strings.Contains(text, "-h, --help") {
 			t.Fatalf("args=%v missing footer: %s", args, text)
 		}
+		wantStatic := len(args) == 2 && helpWantsStaticDir()
+		if strings.Contains(text, "--static-dir") != wantStatic {
+			t.Fatalf("args=%v static-dir help=%s", args, text)
+		}
 	}
 }
 

@@ -21,7 +21,6 @@ import (
 	"testing"
 
 	"github.com/os-artificer/AiT/internal/pkg/aitplugin"
-	"github.com/os-artificer/AiT/internal/ui/tool"
 )
 
 // TestRegisterAll_DiscoveredPlugins covers WT3 catalog membership and WT10 registration without route changes.
@@ -35,7 +34,7 @@ func TestRegisterAll_DiscoveredPlugins(t *testing.T) {
 		return aitplugin.Plugin{Manifest: aitplugin.Manifest{Name: "coder", Binary: "aitcoder", Short: "encode"}}, true
 	})
 
-	reg := tool.NewRegistry()
+	reg := NewRegistry()
 	if err := RegisterAll(context.Background(), reg); err != nil {
 		t.Fatal(err)
 	}
@@ -45,7 +44,7 @@ func TestRegisterAll_DiscoveredPlugins(t *testing.T) {
 	}
 	foundEncode := false
 	for _, spec := range list {
-		if spec.Kind != tool.KindExternalAIT || spec.Tool != "coder" {
+		if spec.Kind != KindExternalAIT || spec.Tool != "coder" {
 			t.Fatalf("list=%v", list)
 		}
 		if spec.ID == "ui" || spec.ID == "coder" || spec.ID == "img" {
@@ -67,7 +66,7 @@ func TestRegisterAll_MissingCoder(t *testing.T) {
 		return aitplugin.Plugin{}, false
 	})
 
-	reg := tool.NewRegistry()
+	reg := NewRegistry()
 	if err := RegisterAll(context.Background(), reg); err != nil {
 		t.Fatal(err)
 	}
@@ -87,7 +86,7 @@ func TestRegisterAll_DisallowedBinary(t *testing.T) {
 		return aitplugin.Plugin{Manifest: aitplugin.Manifest{Name: "coder", Binary: "aitssh"}}, true
 	})
 
-	reg := tool.NewRegistry()
+	reg := NewRegistry()
 	if err := RegisterAll(context.Background(), reg); err != nil {
 		t.Fatal(err)
 	}

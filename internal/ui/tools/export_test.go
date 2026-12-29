@@ -16,7 +16,12 @@
 
 package tools
 
-import "github.com/os-artificer/AiT/internal/pkg/aitplugin"
+import (
+	"context"
+
+	"github.com/os-artificer/AiT/internal/pkg/aitplugin"
+	"github.com/os-artificer/AiT/internal/ui/aitrun"
+)
 
 // SetLookupForTest replaces plugin lookup for one test.
 func SetLookupForTest(fn func(string) (aitplugin.Plugin, bool)) {
@@ -26,4 +31,24 @@ func SetLookupForTest(fn func(string) (aitplugin.Plugin, bool)) {
 // ResetForTest restores production plugin lookup.
 func ResetForTest() {
 	lookupFn = aitplugin.Lookup
+}
+
+// SetRunForTest replaces plugin execution for one test.
+func SetRunForTest(fn func(context.Context, string, []string, string) (aitrun.Result, error)) {
+	runFn = fn
+}
+
+// ResetRunForTest restores production plugin execution.
+func ResetRunForTest() {
+	runFn = aitrun.Run
+}
+
+// BuildArgvForTest exposes argv mapping for tests.
+func BuildArgvForTest(id string, in map[string]string) []string {
+	for _, item := range catalogOps() {
+		if item.id == id {
+			return buildArgv(item, in)
+		}
+	}
+	return nil
 }

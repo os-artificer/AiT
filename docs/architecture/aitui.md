@@ -11,20 +11,19 @@
 ```text
 cmd/ui/main.go
   → internal/ui（包名 aiui：Run、ExecuteWriters、help）
-       → internal/ui/serve
-       → internal/ui/server
-       → internal/ui/tools（RegisterAll：发现 coder 后登记工作台操作）
-       → internal/ui/tools/coder（coder 专用表单适配器）
-       → internal/ui/tool
+       → internal/ui/serve（serve 命令、Gin 路由、监听、回环、JSON 解码、页面放行、错误响应）
+       → internal/ui/assets（默认嵌入 static/；uidisk 读磁盘）
+       → internal/ui/tools（Tool、Spec、Registry、RegisterAll、coder 表单适配）
        → internal/ui/aitrun
        → internal/ui/outcap
-       → internal/ui/ui
        → helpdoc / errhint / aitplugin / toolname / coderfail
 ```
 
 插件命令名是 `ui`（`toolname.UI`）。二进制名是 `aitui`（`toolname.AITUI`）。官方发现使用内嵌 manifest：`internal/pkg/aitplugin/manifests/aitui/plugin.json`。
 
-`internal/ui` 及其子包可以导入 `internal/pkg/*`，不得导入 `internal/ssh`、`internal/img`、`internal/log`、`internal/host`、`internal/ait`、`internal/coder`。外部 AiT 命令一律经插件发现执行。共享常量在叶子包 `internal/ui/uiconst`，避免 `server` / `serve` 反向导入 `aiui`。
+`internal/ui` 及其子包可以导入 `internal/pkg/*`，不得导入 `internal/ssh`、`internal/img`、`internal/log`、`internal/host`、`internal/ait`、`internal/coder`。外部 AiT 命令一律经插件发现执行。共享常量在叶子包 `internal/ui/uiconst`，避免 `serve` 反向导入 `aiui`。
+
+HTTP 层使用 Gin。`gin.New()` 挂 `Recovery`，不使用 `Default` 的访问日志，模式为 `ReleaseMode`。监听校验、`Host` / `Origin` 判断、运行请求的 JSON 解码和壳页面放行都在 `internal/ui/serve`。默认构建在包 `assets` 内 `go:embed` `static/index.html`、`static/app.js`、`static/app.css`。`uidisk` 构建不编译嵌入实现，启动时从磁盘读取这三份文件。
 
 ## 路由
 
@@ -40,7 +39,7 @@ cmd/ui/main.go
 
 ## 命令目录
 
-每个目录项实现 `tool.Tool`：`Spec` 与 `Run`。`Kind` 只允许 `external_ait`。重复 ID 或非法 Kind 注册失败。HTTP 路由按 ID 查找，不按命令名 `switch`。
+每个目录项实现 `tools.Tool`：`Spec` 与 `Run`。`Kind` 只允许 `external_ait`。重复 ID 或非法 Kind 注册失败。HTTP 路由按 ID 查找，不按命令名 `switch`。
 
 `RegisterAll` 经 `Lookup("coder")` 查找已发现插件。命中且 `aitrun` 允许其 name 与 binary 时，把 `coder` 展开成专用能力，ID 形如 `base64.encode`、`url.decode`、`json.format`。未命中或 binary 不在白名单时目录为空。`Spec.Tool` 是插件工具名，`Spec.Group` 是 coder 能力所属格式。coder 表单字段是 `input`，以及 `json` 的 `minify`、`url` 的 `mode`。`Run` 把 `input` 写入 coder stdin，argv 只含命令和旗标。产品路径上适配器返回 nil error，失败写在 `Result["error"]`，HTTP 仍是 200。`t.Run` 返回非 nil error 时按意外失败返回 400。`aitrun` 只允许 `coder`，并在执行前再检查 manifest name 与 binary，捕获输出时使用 `internal/ui/outcap`。`aitrun` 把目标插件名写入 `AIT_PLUGIN_CMD`。
 
@@ -50,4 +49,6 @@ cmd/ui/main.go
 
 ## HTTP
 
-回环 bind 校验只在 `server/listen.go`。请求 `Host` / `Origin` 校验只在 `server/guard.go`。响应带 `X-Content-Type-Options`、`X-Frame-Options`，以及 `default-src 'self'`、`script-src 'self'` 和 `frame-ancestors 'none'`。页面用 `/static/app.js` 启动，不使用内联脚本。页面失败返回 HTML，错误文本会转义；`/api/` 失败返回 `{"error":"..."}`。请求体超过上限返回 413。JSON 体不得带尾随内容。HTTP 服务设置读头、读、写和空闲超时。收到 `SIGINT` 或 `SIGTERM` 后 Shutdown。
+回环 bind 校验和请求 `Host` / `Origin` 校验都在 `internal/ui/serve`。Gin 中间件调用这两处，不另写一份判断。响应带 `X-Content-Type-Options`、`X-Frame-Options`，以及 `default-src 'self'`、`script-src 'self'` 和 `frame-ancestors 'none'`。页面用 `/static/app.js` 启动，不使用内联脚本。页面失败返回 HTML，错误文本会转义；`/api/` 失败返回 `{"error":"..."}`。请求体超过上限返回 413。JSON 体不得带尾随内容。HTTP 服务设置读头、读、写和空闲超时。收到 `SIGINT` 或 `SIGTERM` 后 Shutdown。
+
+默认构建从嵌入文件提供 `/`、`/tools/{tool}/{id}`、`/static/app.js` 和 `/static/app.css`。`uidisk` 构建每次请求重新读取磁盘文件。默认目录是解析符号链接后的可执行文件所在目录下的 `static/`，因此 `bin/aitui` 和指向它的 `bin/plugins/ui/aitui` 都读取 `bin/static/`。`--static-dir` 覆盖该目录。目录或文件缺失时启动失败，不回退到嵌入资源。

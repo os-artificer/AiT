@@ -35,6 +35,7 @@
 
 ## aitui
 
+- 【Changed】`aitui` HTTP 层改为 Gin。默认构建仍把页面资源打进二进制。`uidisk` 构建从解析后的可执行文件旁 `static/` 或 `--static-dir` 读取页面文件。
 - 【Changed】`aitui` 侧栏按 `Format` 与 `Encode / Decode` 分组，每项只显示格式名。
 - 【Changed】`aitui` 的结果框和输入框会自动换行，超长无空格字符串也会折行显示。
 - 【Changed】`aitui` 的 encode / decode 改到同一页，左右对照并可互相转换。

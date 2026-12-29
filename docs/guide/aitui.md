@@ -9,8 +9,9 @@
 ## 构建
 
 ```bash
-make build   # → bin/aitui
+make build   # → bin/aitui，页面资源打进二进制
 ./bin/aitui --help
+make build-ui-disk   # → bin/aitui，并从磁盘读取 bin/static/
 ```
 
 ## 用法
@@ -18,6 +19,7 @@ make build   # → bin/aitui
 ```text
 aitui [command]
 aitui serve [--listen addr]
+aitui serve [--listen addr] [--static-dir dir]   # 仅 uidisk 构建
 aitui version
 ```
 
@@ -26,6 +28,8 @@ aitui version
 默认监听 `127.0.0.1:8765`。`--listen` 只接受 `127.0.0.1:<port>` 或 `[::1]:<port>`。`localhost`、`0.0.0.0`、`::`、局域网地址或缺端口都会拒绝启动。
 
 启动成功后按实际 bind 地址打印 URL：IPv4 为 `http://127.0.0.1:<port>`，IPv6 为 `http://[::1]:<port>`。
+
+默认构建把 `index.html`、`app.js`、`app.css` 打进二进制，不读取磁盘页面文件。`uidisk` 构建不嵌入这些文件。未传 `--static-dir` 时，先解析可执行文件的真实路径，再读取其所在目录下的 `static/`。直接运行 `bin/aitui`，或运行指向它的 `bin/plugins/ui/aitui`，都读取 `bin/static/`。`--static-dir` 可改到其他目录。目录或三份文件缺失时拒绝启动。
 
 ## 页面与 API
 

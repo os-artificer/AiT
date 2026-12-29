@@ -34,7 +34,7 @@ func TestHelperServeProcess(t *testing.T) {
 	if os.Getenv(serveHelperEnv) != "1" {
 		return
 	}
-	if err := ExecuteWriters([]string{"serve", "--listen", os.Getenv("AITUI_SERVE_ADDR")}, os.Stdout, os.Stderr); err != nil {
+	if err := ExecuteWriters(helperServeArgs(os.Getenv("AITUI_SERVE_ADDR")), os.Stdout, os.Stderr); err != nil {
 		os.Exit(1)
 	}
 	os.Exit(0)
@@ -53,6 +53,9 @@ func TestCLI_ServeSIGTERM(t *testing.T) {
 
 	cmd := exec.Command(os.Args[0], "-test.run=TestHelperServeProcess")
 	cmd.Env = append(os.Environ(), serveHelperEnv+"=1", "AITUI_SERVE_ADDR="+addr)
+	if dir := helperStaticDirEnv(); dir != "" {
+		cmd.Env = append(cmd.Env, "AITUI_STATIC_DIR="+dir)
+	}
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
 	}

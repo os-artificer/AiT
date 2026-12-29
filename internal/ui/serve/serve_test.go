@@ -22,7 +22,7 @@ import (
 )
 
 func TestServe_RejectsNonLoopback(t *testing.T) {
-	err := Serve(context.Background(), "0.0.0.0:8765", ioDiscard{})
+	err := Serve(context.Background(), "0.0.0.0:8765", "", ioDiscard{})
 	if err == nil {
 		t.Fatal("expected listen rejection")
 	}

@@ -21,8 +21,6 @@ import (
 
 	"github.com/os-artificer/AiT/internal/pkg/toolname"
 	"github.com/os-artificer/AiT/internal/ui/aitrun"
-	"github.com/os-artificer/AiT/internal/ui/tool"
-	"github.com/os-artificer/AiT/internal/ui/tools/coder"
 )
 
 // RegisterAll looks up the coder plugin and registers its UI capabilities on reg.
@@ -30,7 +28,7 @@ import (
 // Returns a duplicate-id or invalid-kind error from Registry.Register.
 // coder expands into dedicated encode, decode, and format capabilities.
 // If coder is missing or not allowed, the catalog stays empty. A newly installed coder appears after the next serve start.
-func RegisterAll(ctx context.Context, reg *tool.Registry) error {
+func RegisterAll(ctx context.Context, reg *Registry) error {
 	_ = ctx
 
 	found, ok := lookupFn(toolname.Coder)
@@ -43,8 +41,8 @@ func RegisterAll(ctx context.Context, reg *tool.Registry) error {
 	return registerCoder(reg)
 }
 
-func registerCoder(reg *tool.Registry) error {
-	for _, item := range coder.Tools() {
+func registerCoder(reg *Registry) error {
+	for _, item := range coderTools() {
 		if err := reg.Register(item); err != nil {
 			return err
 		}
