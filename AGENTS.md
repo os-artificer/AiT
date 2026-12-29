@@ -32,10 +32,11 @@
 - 不要顺手修复无关违规。若任务改动的执行路径上留下违规，在同一分支修复；若会改变范围外行为，先请求批准。
 - 用户未要求时：不提交、不新增 markdown、不做 drive-by 重构。
 - 按任务阅读，不要求每次先读完全部文档。
+- 提交必须使用 [`docs/standards/project.md`](docs/standards/project.md) 的 `issue: #N` 格式。功能分支名为 `<feature>-<n>`；自动写 commit message 时从当前分支名提取编号。
 
 ## Build and validation
 
-需要 Go 1.25+（见 `go.mod`）。
+需要 Go 1.25+（见 `go.mod`）。页面行为测试需要 Node；CI 会安装 Node 22。
 
 ```bash
 make build
@@ -80,4 +81,4 @@ make check-generate
 - 不得提交密钥、`.env`、带真实 API key 的 `config.yaml`、或 `session_unlock.yaml`。API key 在 `config.yaml`（`ai.providers.<id>.api_key`）；SSH 会话解锁口令在 `<AppRoot>/session_unlock.yaml`。密码不得存进 SQLite。
 - 不得把真实个人主机名、FQDN、SSH 端口或 IP 写入仓库。使用 `*.example.com`、`devhost`、端口 `2222`。
 - 需要真实 API key 的测试必须 `t.Skip`（或 `creds.SkipIfNeedsSecrets`）。
-- 用户未要求时不得提交。提交格式见 [`docs/standards/project.md`](docs/standards/project.md)。
+- 用户未要求时不得提交。提交格式见 [`docs/standards/project.md`](docs/standards/project.md)。无 `os-artificer/AiT` issue 编号不得提交。优先从当前分支名 `<feature>-<n>` 提取编号；提取不到时先问用户，并确认该 issue 存在。

@@ -1,0 +1,20 @@
+{
+  "apiVersion": 1,
+  "name": "ui",
+  "binary": "aitui",
+  "short": "Serve a loopback UI for AiT commands",
+  "order": 60,
+  "usage": "ui [command]",
+  "flags": [
+    {
+      "name": "help",
+      "short": "h",
+      "type": "bool",
+      "help": "help for ui"
+    }
+  ],
+  "examples": [
+    "ui serve",
+    "ui serve --listen 127.0.0.1:8765"
+  ]
+}

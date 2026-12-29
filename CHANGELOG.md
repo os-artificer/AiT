@@ -5,7 +5,7 @@
 ## 如何记录变更
 
 - 把新条目写到 [docs/changelog/unreleased.md](docs/changelog/unreleased.md)。
-- 按工具分组（`ait`、`aissh`、`aihost`、`aiimg`、`ailog`、`aitkeep`）。
+- 按工具分组（`ait`、`aissh`、`aihost`、`aiimg`、`ailog`、`aitkeep`、`aitui`、`aitcoder`）。
 - 每条用一句完整中文说明用户能做什么，并以 `【Added】`、`【Changed】` 或 `【Fixed】` 开头。
 - 发版时把这些条目移到 `docs/changelog/vX.Y.Z.md`（文件名含 `v`），并在下方增加链接。
 

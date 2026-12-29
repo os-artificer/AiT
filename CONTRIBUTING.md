@@ -4,6 +4,7 @@ Thank you for contributing to **AiT** (AI Terminal). This document summarizes th
 
 - Module path: `github.com/os-artificer/AiT`
 - Requires **Go 1.25+** (see [`go.mod`](go.mod))
+- Page behavior tests need **Node**. CI installs Node 22. Without Node, those tests skip locally and fail in CI.
 - Before opening a PR, run the merge gate in [`docs/standards/change-acceptance.md`](docs/standards/change-acceptance.md): `make fmt`, `make vet`, `make test`, `make build`, `make test-cross`, `make check-generate`
 
 The canonical source for coding rules is [`docs/standards/go.md`](docs/standards/go.md), [`docs/standards/cli.md`](docs/standards/cli.md), and [`docs/standards/project.md`](docs/standards/project.md). **When you change coding conventions, update those files and [`CONTRIBUTING.md`](CONTRIBUTING.md).**
@@ -15,7 +16,7 @@ For CLI commands, `--help` text must match the shared help layout: shared helper
 ## Development setup
 
 ```bash
-make build       # build to bin/ait, bin/aitssh, bin/aitimg, bin/aitlog, bin/aithost, bin/aitkeep
+make build       # build to bin/ait, bin/aitssh, bin/aitimg, bin/aitlog, bin/aithost, bin/aitkeep, bin/aitui, bin/aitcoder
 make test        # go test ./...
 make vet         # go vet ./...
 make fmt         # go fmt ./...
@@ -58,7 +59,7 @@ AiT is a Go CLI; directories follow [golang-standards/project-layout](https://gi
 | Path | Purpose |
 |------|---------|
 | [`cmd/ssh`](cmd/ssh) | SSH tool entry (`aitssh`); **only** a minimal `main` |
-| [`cmd/host`](cmd/host) / [`cmd/img`](cmd/img) / [`cmd/log`](cmd/log) / [`cmd/keep`](cmd/keep) | Other plugin binaries (`aithost`, `aitimg`, `aitlog`, `aitkeep`) |
+| [`cmd/host`](cmd/host) / [`cmd/img`](cmd/img) / [`cmd/log`](cmd/log) / [`cmd/keep`](cmd/keep) / [`cmd/ui`](cmd/ui) / [`cmd/coder`](cmd/coder) | Other plugin binaries (`aithost`, `aitimg`, `aitlog`, `aitkeep`, `aitui`, `aitcoder`) |
 | [`internal/ssh`](internal/ssh) | Application entry (Go package `aissh`: `Run`, Cobra root); **one package per registered subcommand** (`get`, `shell`, …) plus **`internal/ssh/connect`** (SSH connect default route, not registered) with name, flags, parse, help, run in the same package |
 | [`internal/pkg/*`](internal/pkg) | Shared libraries (`store`, `session`, `ssh`, …); **must not** import `internal/ssh` |
 | [`pkg/`](pkg/) | Libraries for **external** modules; generic / non–AiT-business only |
@@ -280,17 +281,21 @@ Run `make fmt` after Go changes. `make fmt` does **not** enforce line width ≤1
 Use this shape for every commit (merge commits are exempt):
 
 ```text
-<type>: <one short English sentence>
+<type>: <one short English sentence>.  issue: #<n>
 
 - <what changed>
 - <what changed>
 ```
 
 - **Types:** `feat`, `fix`, `docs`, `refactor`, `test`, `chore`.
-- **Subject:** one short English sentence; no trailing period.
+- **Subject:** one short English sentence ending with a period, then two spaces, then `issue: #` and a decimal issue number. Do not add a period after `#N`.
+- **Issue:** `#N` must be an existing issue on [`os-artificer/AiT`](https://github.com/os-artificer/AiT). Use one number per commit. Open and closed issues may be referenced. Confirm with `gh issue view N -R os-artificer/AiT`.
+- **Branch name:** name feature branches `<feature>-<n>`, for example `aitui-62`. When writing a commit message automatically, take `#N` from the current branch name. If the branch name does not match that shape, ask before committing; do not invent, create, or omit the number.
+- **Linking:** use only `issue: #N` on the subject. Do not use `Fixes`, `Closes`, or `Resolves`. Do not substitute an issue comment for the subject line.
 - **Body:** one or more lines that start with `- ` (dash, then space).
+- GitHub autolinks `#N` only inside the current repository; the number still means an `os-artificer/AiT` issue.
 
-Canonical rule: [`docs/standards/project.md`](docs/standards/project.md). After `make install-git-hooks`, `scripts/git-hooks/commit-msg` rejects other shapes and strips Cursor attribution trailers.
+Canonical rule: [`docs/standards/project.md`](docs/standards/project.md). After `make install-git-hooks`, `scripts/git-hooks/commit-msg` rejects other shapes and strips Cursor attribution trailers. The hook checks shape only; it does not verify that the issue exists.
 
 ---
 
@@ -305,6 +310,8 @@ Canonical rule: [`docs/standards/project.md`](docs/standards/project.md). After 
 - [ ] New/changed Go code follows [`docs/standards/go.md`](docs/standards/go.md) (line width, nesting, godoc, responsibility blank lines)
 - [ ] No unrelated drive-by refactors
 - [ ] No secrets, `.env`, or local credentials committed
+- [ ] Feature branch is named `<feature>-<n>`
+- [ ] Subject includes `issue: #N` for an existing `os-artificer/AiT` issue
 
 ---
 

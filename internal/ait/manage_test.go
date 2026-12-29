@@ -90,6 +90,12 @@ func TestWriteManageHelp_Install(t *testing.T) {
 	if !strings.Contains(help, "keep") {
 		t.Fatalf("install help must list keep: %q", help)
 	}
+	if !strings.Contains(help, "keep, ui, coder") {
+		t.Fatalf("install help must list ui: %q", help)
+	}
+	if !strings.Contains(help, "coder") {
+		t.Fatalf("install help must list coder: %q", help)
+	}
 }
 
 func TestExecuteLine_UpdateSkipsMissing(t *testing.T) {

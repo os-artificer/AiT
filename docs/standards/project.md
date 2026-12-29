@@ -2,11 +2,11 @@
 
 如何改这个仓库。用户可见行为见 [`docs/guide/`](../guide/)；实现见 [`docs/architecture/`](../architecture/)。
 
-Go CLI 工具箱 **AiT**。二进制：`ait`、`aitssh`、`aitimg`、`aitlog`、`aithost`、`aitkeep`。插件命令：`ssh`、`img`、`log`、`host`、`keep`。模块：`github.com/os-artificer/AiT`。
+Go CLI 工具箱 **AiT**。二进制：`ait`、`aitssh`、`aitimg`、`aitlog`、`aithost`、`aitkeep`、`aitui`、`aitcoder`。插件命令：`ssh`、`img`、`log`、`host`、`keep`、`ui`、`coder`。模块：`github.com/os-artificer/AiT`。
 
 ## 命令
 
-- `make build` → `bin/ait`、`bin/aitssh`、`bin/aitimg`、`bin/aitlog`、`bin/aithost`、`bin/aitkeep`，以及 `bin/plugins/<cmd>/`（来自 `./cmd/<tool>`）
+- `make build` → `bin/ait`、`bin/aitssh`、`bin/aitimg`、`bin/aitlog`、`bin/aithost`、`bin/aitkeep`、`bin/aitui`、`bin/aitcoder`，以及 `bin/plugins/<cmd>/`（来自 `./cmd/<tool>`）
 - `make test` / `make vet` / `make fmt` — Go 改动后运行
 - 合并前门禁见 [`change-acceptance.md`](change-acceptance.md)
 
@@ -18,6 +18,8 @@ Go CLI 工具箱 **AiT**。二进制：`ait`、`aitssh`、`aitimg`、`aitlog`、
 - `cmd/log`：极简 `main`（`appinit.MustInit` 后 `ailog.Run`；二进制 `aitlog`）
 - `cmd/host`：极简 `main`（`appinit.MustInit` 后 `aihost.Run`；二进制 `aithost`）
 - `cmd/keep`：极简 `main`（`appinit.MustInit` 后 `keepalive.Run`；二进制 `aitkeep`）
+- `cmd/ui`：极简 `main`（`appinit.MustInit` 后 `aiui.Run`；二进制 `aitui`）
+- `cmd/coder`：极简 `main`（`appinit.MustInit` 后 `aicoder.Run`；二进制 `aitcoder`）
 - `internal/ait`：工具箱 REPL（Go 包 `ait`）；插件发现经 `internal/pkg/aitplugin`；交互式 Agent Loop 经 `internal/ait/agent`
 - `internal/ssh`：应用入口（Go 包 `aissh`；**无 AI 子树**）
 - `pkg/`：仅供外部导入的代码
@@ -40,25 +42,29 @@ Go CLI 工具箱 **AiT**。二进制：`ait`、`aitssh`、`aitimg`、`aitlog`、
 用户要求提交时，消息格式：
 
 ```text
-<type>: <one short English sentence>
+<type>: <one short English sentence>.  issue: #<n>
 
 - <what changed>
 - <what changed>
 ```
 
 - **类型：** 仅 `feat`、`fix`、`docs`、`refactor`、`test`、`chore`。
-- **主题：** 类型后一句短英文；句末不加句号。
+- **主题：** 类型后一句短英文，短句本身以句号结束，然后两个空格，再写 `issue: #` 加十进制编号。整行主题不得在 `#N` 之后再加句号。
+- **Issue：** `#N` 必须是 [`os-artificer/AiT`](https://github.com/os-artificer/AiT) 上已有 issue；一条提交只写一个编号。open 与 closed 均可引用。用 `gh issue view N -R os-artificer/AiT` 确认该 issue 存在。
+- **分支名：** 功能分支命名为 `<feature>-<n>`，例如 `aitui-62`。`<feature>` 为功能名，`<n>` 为末尾十进制 issue 编号。自动写 commit message 时，从当前分支名提取 `#N`。分支名不符合该格式、或提取不到编号时，先问用户；不得自行编号、自行建 issue 或省略。
+- **关联写法：** 主题行只用 `issue: #N`，不用 `Fixes` / `Closes` / `Resolves`。不得用 issue 评论代替主题行。
 - **正文：** 一行或多行，以 `- `（短横线加空格）开头。
 - **Merge** 提交（`Merge …`）除外。
 - **禁止** Cursor 归属 trailer。
+- GitHub 的 `#N` 自动链接只作用于当前仓库；编号语义仍是 `os-artificer/AiT` 的 issue。
 
-本地 hook（`make install-git-hooks` 之后）：`scripts/git-hooks/commit-msg` 拒绝不符合此形状的消息。
+本地 hook（`make install-git-hooks` 之后）：`scripts/git-hooks/commit-msg` 拒绝不符合此形状的消息。hook 只检查形状，不验证 issue 是否存在。
 
 用 HEREDOC 传入消息：
 
 ```bash
 git commit -m "$(cat <<'EOF'
-feat: add session list number column
+feat: add session list number column.  issue: #62
 
 - Show a 1-based # column in aitssh session --list.
 - Accept pick-by-number in session --load when TTY.
@@ -118,6 +124,8 @@ git log -1 --format=%B | scripts/git-hooks/strip-cursor-trailers-lib.sh  # 或�
 - `architecture/aiimg.md`
 - `architecture/ailog.md`
 - `architecture/aitkeep.md`
+- `architecture/aitui.md`
+- `architecture/aitcoder.md`
 - `architecture/testenv-mock.md`
 - `guide/ait.md`
 - `guide/aissh.md`
@@ -125,6 +133,8 @@ git log -1 --format=%B | scripts/git-hooks/strip-cursor-trailers-lib.sh  # 或�
 - `guide/aiimg.md`
 - `guide/ailog.md`
 - `guide/aitkeep.md`
+- `guide/aitui.md`
+- `guide/aitcoder.md`
 - `changelog/unreleased.md`
 - `changelog/v*.md`
 - `standards/project.md`

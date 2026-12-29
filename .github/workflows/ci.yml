@@ -13,8 +13,13 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.25.x"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Merge gate
         run: make fmt && make vet && make test && make build && make test-cross && make check-generate
+      - name: uidisk gate
+        run: make vet-ui-disk && make test-ui-disk && make build-ui-disk && make test-cross-ui-disk
 
   e2e-smoke:
     runs-on: ubuntu-latest

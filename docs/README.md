@@ -17,6 +17,8 @@
 | [ailog](guide/ailog.md) | 系统日志 |
 | [aihost](guide/aihost.md) | 主机监视 |
 | [aitkeep](guide/aitkeep.md) | 进程监管 |
+| [aitui](guide/aitui.md) | 本机 UI 入口，调用 AiT 命令 |
+| [aitcoder](guide/aitcoder.md) | Base2、Base8、Base16、Base32、Base64、Base64url、URL、JSON、YAML 编码与格式化 |
 
 ## 变更记录
 
@@ -34,6 +36,8 @@
 | [ailog](architecture/ailog.md) | `ailog` 实现 |
 | [aihost](architecture/aihost.md) | `aihost` 实现 |
 | [aitkeep](architecture/aitkeep.md) | `aitkeep` 实现 |
+| [aitui](architecture/aitui.md) | `aitui` 实现 |
+| [aitcoder](architecture/aitcoder.md) | `aitcoder` 实现 |
 | [testenv-mock](architecture/testenv-mock.md) | 仓内回环 SSH/HTTP mock |
 
 ## 仓库规范

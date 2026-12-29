@@ -1,6 +1,6 @@
 #!/bin/sh
 # Strip Cursor trailers, then require:
-#   <type>: <one short English sentence>
+#   <type>: <one short English sentence>.  issue: #<n>
 #
 #   - <what changed>
 # Types: feat|fix|docs|refactor|test|chore. Merge commits are exempt.
@@ -30,25 +30,20 @@ print_format() {
 	cat >&2 <<'EOF'
 commit-msg: expected format:
 
-  <type>: <one short English sentence>
+  <type>: <one short English sentence>.  issue: #<n>
 
   - <what changed>
   - <what changed>
 
 Types: feat, fix, docs, refactor, test, chore.
-No trailing period on the subject. Merge commits are exempt.
+Subject ends with a period, two spaces, then issue: #N.
+#N must be an os-artificer/AiT issue. Merge commits are exempt.
 EOF
 }
 
-echo "$subject" | grep -Eq '^(feat|fix|docs|refactor|test|chore): .+' || {
+echo "$subject" | grep -Eq '^(feat|fix|docs|refactor|test|chore): .+\.  issue: #[0-9]+$' || {
 	print_format
 	echo "commit-msg: bad subject: $subject" >&2
-	exit 1
-}
-
-echo "$subject" | grep -Eq '\.$' && {
-	print_format
-	echo "commit-msg: subject must not end with a period" >&2
 	exit 1
 }
 

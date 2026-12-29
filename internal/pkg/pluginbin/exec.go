@@ -60,3 +60,12 @@ func ExecPath(ctx context.Context, path string, argv []string, pluginCMD string,
 	}
 	return shellext.RunWithOpts(ctx, path, argv, pluginCMD, in, out, errOut)
 }
+
+// ExecCaptured runs the executable at path with argv and the provided stdio writers.
+// path must already be resolved by discovery; this function never calls LookPath.
+// pluginCMD is the manifest command name; empty skips AIT_PLUGIN_CMD injection.
+// Unlike ExecPath, ExecCaptured ignores a TTY Runner so callers can capture stdout and stderr.
+// Returns the child start or wait error from shellext.RunWithOpts.
+func ExecCaptured(ctx context.Context, path string, argv []string, pluginCMD string, in io.Reader, out, errOut io.Writer) error {
+	return shellext.RunWithOpts(ctx, path, argv, pluginCMD, in, out, errOut)
+}

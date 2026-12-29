@@ -1,0 +1,21 @@
+{
+  "apiVersion": 1,
+  "name": "coder",
+  "binary": "aitcoder",
+  "short": "Encode Base2, Base8, Base16, Base32, Base64, Base64url, or URL and format JSON or YAML",
+  "order": 70,
+  "usage": "coder [command]",
+  "flags": [
+    {
+      "name": "help",
+      "short": "h",
+      "type": "bool",
+      "help": "help for coder"
+    }
+  ],
+  "examples": [
+    "coder base64 encode hello",
+    "coder json format '{\"a\":1}'",
+    "coder yaml format 'a: 1'"
+  ]
+}

@@ -40,7 +40,7 @@ type manageHelpSpec struct {
 var manageHelpTopics = map[string]manageHelpSpec{
 	aitplugin.CmdInstall: {
 		usage: "install [plugin...]",
-		desc:  "Install official plugins (ssh, log, img, host, keep) from the latest GitHub Release.",
+		desc:  "Install official plugins (ssh, log, img, host, keep, ui, coder) from the latest GitHub Release.",
 		lines: []string{
 			"install",
 			"install ssh",

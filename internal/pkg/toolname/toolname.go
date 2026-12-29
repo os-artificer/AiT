@@ -31,6 +31,10 @@ const (
 	Host = "host"
 	// Keep is the ait keepalive plugin command name.
 	Keep = "keep"
+	// UI is the ait UI plugin command name.
+	UI = "ui"
+	// Coder is the ait encoding plugin command name.
+	Coder = "coder"
 
 	// Agent is the ait agent admin subcommand (ait agent …).
 	Agent = "agent"
@@ -45,6 +49,10 @@ const (
 	AITHost = "aithost"
 	// AITKeep is the shipped keepalive binary basename.
 	AITKeep = "aitkeep"
+	// AITUI is the shipped UI binary basename.
+	AITUI = "aitui"
+	// AITCoder is the shipped encoding binary basename.
+	AITCoder = "aitcoder"
 
 	// MetaPrefix is the in-session SSH meta opener without a trailing space (!ait).
 	MetaPrefix = "!ait"
@@ -105,6 +113,16 @@ func ImgCLI(subcmd string) string {
 // KeepCLI returns the user-visible keepalive prefix: "aitkeep" or "keep" when dispatched via ait, plus optional subcmd.
 func KeepCLI(subcmd string) string {
 	return PluginCLI(AITKeep, Keep, subcmd)
+}
+
+// UICLI returns the user-visible UI prefix: "aitui" or "ui" when dispatched via ait, plus optional subcmd.
+func UICLI(subcmd string) string {
+	return PluginCLI(AITUI, UI, subcmd)
+}
+
+// CoderCLI returns the user-visible encoding prefix: "aitcoder" or "coder" when dispatched via ait, plus optional subcmd.
+func CoderCLI(subcmd string) string {
+	return PluginCLI(AITCoder, Coder, subcmd)
 }
 
 // MetaLine returns the in-session SSH meta prefix "!ait" or "!ait <rest>" when rest is non-empty.
